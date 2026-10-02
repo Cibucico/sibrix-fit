@@ -1,0 +1,264 @@
+{
+  "lessons": [
+    {
+      "slug": "reps-sets-rest",
+      "title": "Reps, sets and rest",
+      "summary": "The three numbers behind every workout, and why they matter.",
+      "duration_sec": 120,
+      "pattern": null,
+      "exercises": ["bodyweight-squat", "push-up"],
+      "body_md": "Every exercise in Sibrix Fit comes with three numbers.\n\n**Reps** (repetitions) are how many times you do the movement without stopping. Ten squats in a row is ten reps.\n\n**Sets** are groups of reps. \"3 sets of 10\" means ten reps, a rest, ten reps, a rest, then ten more.\n\n**Rest** is the break between sets. It lets your muscles recover enough to do the next set well. Heavier, harder exercises need longer rest — a heavy squat might need two minutes, a plank only 45 seconds.\n\nMost exercises give you a **rep range**, like 8–12, instead of one number. Start at the bottom of the range. When you can do the top of the range for every set with good form, you're ready to make it harder. Sibrix Fit tracks this for you.\n\n**Quality beats quantity.** Eight good reps build more strength than twelve sloppy ones, and they keep you safe.",
+      "quiz": [
+        {
+          "question": "What does \"3 sets of 10\" mean?",
+          "options": ["30 reps without stopping", "10 reps, rest, repeated 3 times", "3 reps, rest, repeated 10 times"],
+          "answer": 1
+        },
+        {
+          "question": "Your range is 8–12 reps. Where should you start?",
+          "options": ["At 8", "At 12", "As many as possible"],
+          "answer": 0
+        },
+        {
+          "question": "Why do heavy exercises need longer rest?",
+          "options": ["To cool down", "So you can do the next set well", "It doesn't matter"],
+          "answer": 1
+        }
+      ]
+    },
+    {
+      "slug": "how-hard-rpe",
+      "title": "How hard should it feel?",
+      "summary": "Use RPE, a 1–10 effort scale, to train hard enough without overdoing it.",
+      "duration_sec": 120,
+      "pattern": null,
+      "exercises": [],
+      "body_md": "After each set, Sibrix Fit asks how hard it felt. We use **RPE** — Rate of Perceived Exertion — on a scale from 1 to 10.\n\nAn easy way to think about it: **how many more good reps could you have done?**\n\n- **RPE 10** — nothing left. You couldn't do one more rep.\n- **RPE 9** — maybe one more rep.\n- **RPE 8** — two more reps in the tank.\n- **RPE 7** — three more reps. Challenging but comfortable.\n- **RPE 5 or less** — a warm-up.\n\nMost of your sets should land around **RPE 7–8**. That's hard enough to get stronger and easy enough to keep good form and recover for the next session.\n\nBe honest. Your coach uses RPE to decide when to add weight or reps. If you say 6 when it was really 9, your plan will move too fast.\n\nRPE measures **effort, not pain**. If something hurts in a sharp or worrying way, stop and press **This hurts**.",
+      "quiz": [
+        {
+          "question": "RPE 8 means you could have done about…",
+          "options": ["No more reps", "Two more reps", "Five more reps"],
+          "answer": 1
+        },
+        {
+          "question": "Where should most working sets land?",
+          "options": ["RPE 3–4", "RPE 7–8", "Always RPE 10"],
+          "answer": 1
+        },
+        {
+          "question": "Sharp pain during a set is…",
+          "options": ["A high RPE", "A reason to stop and press This hurts", "Normal"],
+          "answer": 1
+        }
+      ]
+    },
+    {
+      "slug": "squat-basics",
+      "title": "Squat basics",
+      "summary": "The squat is how you sit and stand. Learn to do it well.",
+      "duration_sec": 120,
+      "pattern": "squat",
+      "exercises": ["box-squat", "bodyweight-squat", "goblet-squat", "back-squat"],
+      "body_md": "You squat every day — getting off a chair, picking up a child, using a taxi seat. Training it makes daily life easier and builds strong legs and glutes.\n\n**Three keys to a good squat:**\n\n1. **Feet** about shoulder-width apart, toes turned out slightly. Keep your whole foot on the floor — heels down.\n2. **Sit back and down**, as if reaching for a chair behind you. Let your knees travel forward in line with your toes. Knees going past your toes is fine; knees caving inward is not.\n3. **Chest proud**, back long. Look ahead, not down at the floor.\n\nGo as deep as you can while keeping your heels down and your back straight. For many people that's thighs level with the floor.\n\n**Can't get deep yet?** Start with the **Box Squat** — sit to a chair and stand up again. As you get stronger, Sibrix Fit moves you to the bodyweight squat, then the goblet squat with a dumbbell.",
+      "quiz": [
+        {
+          "question": "During a squat your heels should…",
+          "options": ["Lift up", "Stay on the floor", "Point outward"],
+          "answer": 1
+        },
+        {
+          "question": "Your knees going past your toes is…",
+          "options": ["Always dangerous", "Fine if they track in line with your toes", "Only for experts"],
+          "answer": 1
+        },
+        {
+          "question": "If you can't squat deep yet, start with…",
+          "options": ["The Box Squat", "The Back Squat", "Skipping squats"],
+          "answer": 0
+        }
+      ]
+    },
+    {
+      "slug": "push-up-path",
+      "title": "Your path to the push-up",
+      "summary": "Why everyone can do a push-up — you just start higher up.",
+      "duration_sec": 120,
+      "pattern": "push",
+      "exercises": ["wall-push-up", "incline-push-up", "knee-push-up", "push-up"],
+      "body_md": "A full push-up on the floor is hard. That's why Sibrix Fit uses a **ladder** of easier versions that train exactly the same muscles: chest, shoulders and triceps.\n\n1. **Wall push-up** — hands on a wall. Easiest.\n2. **Incline push-up** — hands on a table or bench.\n3. **Knee push-up** — on the floor, knees down.\n4. **Push-up** — the full version.\n\nThe higher your hands, the less of your body weight you lift. Every step down the ladder adds load.\n\n**Form rules that apply to every rung:**\n\n- Keep your body in one **straight line** from head to heels (or knees). No sagging hips.\n- Elbows at about **45 degrees** from your body, not flared straight out.\n- Lower with control until your chest is close to the surface, then push away.\n\nWhen you hit the top of your rep range on every set with good form, Sibrix Fit moves you one rung down the ladder.",
+      "quiz": [
+        {
+          "question": "Which is the easiest push-up?",
+          "options": ["Knee push-up", "Wall push-up", "Push-up"],
+          "answer": 1
+        },
+        {
+          "question": "Your elbows should be about…",
+          "options": ["45 degrees from your body", "Straight out to the sides", "Locked straight the whole time"],
+          "answer": 0
+        },
+        {
+          "question": "When do you move to a harder push-up?",
+          "options": ["After one session", "When you hit the top of the rep range on every set with good form", "Never"],
+          "answer": 1
+        }
+      ]
+    },
+    {
+      "slug": "hip-hinge",
+      "title": "The hip hinge",
+      "summary": "Learn to bend from your hips to protect your back and build your glutes.",
+      "duration_sec": 120,
+      "pattern": "hinge",
+      "exercises": ["glute-bridge", "superman", "dumbbell-romanian-deadlift", "deadlift"],
+      "body_md": "A **hinge** means bending at your hips while your back stays long and flat — like closing a car door with your bum when your hands are full.\n\nIt's the safest way to pick things up off the floor, and it trains your glutes and hamstrings, the biggest muscles in your body.\n\n**How to find your hinge:**\n\n1. Stand tall, knees slightly soft.\n2. Push your hips **backward** as if reaching for a wall behind you.\n3. Let your upper body tip forward as a result, back flat, until you feel a stretch in the back of your thighs.\n4. Squeeze your glutes and drive your hips forward to stand tall.\n\n**Common mistake:** rounding the lower back to reach further down. Only go as low as you can with a flat back.\n\nThe **glute bridge** trains the same hip drive while lying down, so it's a great place to start. The **dumbbell Romanian deadlift** and **deadlift** build on it later.",
+      "quiz": [
+        {
+          "question": "In a hinge, your hips move…",
+          "options": ["Backward", "Straight down", "Forward first"],
+          "answer": 0
+        },
+        {
+          "question": "How low should you go?",
+          "options": ["Touch the floor no matter what", "Only as low as you can with a flat back", "Knees to the floor"],
+          "answer": 1
+        },
+        {
+          "question": "Which muscles does the hinge mainly train?",
+          "options": ["Chest and triceps", "Glutes and hamstrings", "Biceps"],
+          "answer": 1
+        }
+      ]
+    },
+    {
+      "slug": "brace-your-core",
+      "title": "Brace your core",
+      "summary": "Your core's real job is to keep you steady, not to crunch.",
+      "duration_sec": 120,
+      "pattern": "core",
+      "exercises": ["forearm-plank", "dead-bug", "bird-dog", "side-plank"],
+      "body_md": "Your **core** is the muscle around your middle: front, sides and back. Its main job is to **stop** unwanted movement, keeping your spine steady while your arms and legs work.\n\nThat's why Sibrix Fit uses planks, dead bugs and bird dogs instead of hundreds of sit-ups.\n\n**How to brace:**\n\n1. Breathe in through your nose into your belly and sides.\n2. Tighten your middle as if someone is about to poke your stomach.\n3. Keep breathing behind the brace. Don't hold your breath for long holds.\n\n**Signs your brace has slipped:**\n\n- In a plank, your hips sag or your lower back arches.\n- In a dead bug, your lower back lifts off the floor.\n\nWhen that happens the set is over, even if the timer hasn't finished. Quality first.\n\nBracing also protects you in squats, deadlifts and presses, so practising it here makes every other lift better.",
+      "quiz": [
+        {
+          "question": "The core's main job is to…",
+          "options": ["Do crunches", "Keep your spine steady", "Burn belly fat"],
+          "answer": 1
+        },
+        {
+          "question": "During a long plank you should…",
+          "options": ["Hold your breath", "Keep breathing behind the brace", "Let your hips sag to rest"],
+          "answer": 1
+        },
+        {
+          "question": "In a dead bug, if your lower back lifts off the floor…",
+          "options": ["Keep going", "The set is over — reset", "Go faster"],
+          "answer": 1
+        }
+      ]
+    },
+    {
+      "slug": "progressive-overload",
+      "title": "How you get stronger",
+      "summary": "Progressive overload, and how Sibrix Fit decides when to make things harder.",
+      "duration_sec": 120,
+      "pattern": null,
+      "exercises": [],
+      "body_md": "Your body adapts to what you ask of it. Do the same workout forever and it stops changing. To keep improving you need to ask a little more over time. That's **progressive overload**.\n\nSibrix Fit uses a simple, proven method called **double progression**:\n\n1. Each exercise has a rep range, like 8–12.\n2. You keep the same weight and add reps session by session.\n3. When you hit the **top of the range on every set** and it felt like RPE 8 or less, you've earned a step up.\n4. The weight goes up a little (2.5 kg for upper body, 5 kg for lower body), or for bodyweight moves you move to a harder variation. Your reps start again from the bottom of the range.\n\nBad days happen. If you miss your target twice in a row, we hold steady. Three times, we lighten the load slightly so you can rebuild.\n\nEvery time your plan changes, Sibrix Fit tells you **why** in plain words. No mystery.",
+      "quiz": [
+        {
+          "question": "In double progression you first add…",
+          "options": ["Weight", "Reps", "Sets"],
+          "answer": 1
+        },
+        {
+          "question": "When do you step up?",
+          "options": ["Top of the range on every set at RPE 8 or less", "Whenever you feel like it", "Every session"],
+          "answer": 0
+        },
+        {
+          "question": "You miss your target 3 sessions in a row. What happens?",
+          "options": ["Weight goes up", "Load is reduced a little", "The exercise is removed"],
+          "answer": 1
+        }
+      ]
+    },
+    {
+      "slug": "warm-up-right",
+      "title": "Warm up right",
+      "summary": "Five minutes that make your workout safer and better.",
+      "duration_sec": 120,
+      "pattern": null,
+      "exercises": ["jumping-jack", "bodyweight-squat", "bird-dog"],
+      "body_md": "Cold muscles and stiff joints don't perform well. A short warm-up raises your body temperature, gets blood flowing and rehearses the movements you're about to do.\n\n**A simple 5-minute warm-up:**\n\n1. **2 minutes of easy movement** to get warm: marching on the spot, light jumping jacks or a brisk walk.\n2. **Move your joints**: slow arm circles, hip circles and ankle rolls.\n3. **Practise your first exercise** with no weight or a very light one. If today starts with goblet squats, do a set of bodyweight squats first.\n\nFor heavier lifts, do one or two lighter **ramp-up sets** before your working weight — for example half your weight, then three-quarters.\n\nYou should finish your warm-up feeling **warm and loose, not tired**.\n\nIn winter or early in the morning, take a little longer. Your body will thank you.",
+      "quiz": [
+        {
+          "question": "How should you feel after a warm-up?",
+          "options": ["Exhausted", "Warm and loose, not tired", "Exactly the same"],
+          "answer": 1
+        },
+        {
+          "question": "Before heavy goblet squats you should…",
+          "options": ["Go straight to your heaviest weight", "Do some bodyweight or light squats first", "Stretch for 20 minutes"],
+          "answer": 1
+        },
+        {
+          "question": "On cold mornings your warm-up should be…",
+          "options": ["Skipped", "A little longer", "Shorter"],
+          "answer": 1
+        }
+      ]
+    },
+    {
+      "slug": "recovery-sleep",
+      "title": "Recovery is training too",
+      "summary": "You get stronger while you rest. Here's how to recover well.",
+      "duration_sec": 120,
+      "pattern": null,
+      "exercises": [],
+      "body_md": "Training breaks your muscles down a little. **Rest is when they rebuild stronger.** Skip recovery and you'll feel worse, not better.\n\n**The big three:**\n\n- **Sleep.** Aim for 7–9 hours. It's the most powerful recovery tool there is, and it's free.\n- **Rest days.** Leave at least one day between hard sessions for the same muscles. Your Sibrix Fit programme already plans this.\n- **Eat enough.** Regular meals with some protein (eggs, beans, chicken, fish, maas, lentils) help your muscles repair. You don't need supplements to start.\n\n**Your daily check-in** asks about sleep, soreness and energy. When your score is low, Sibrix Fit trims today's session and swaps jumping moves for gentler ones. That's not going soft — it's training smart.\n\n**Every 5th week** we plan a lighter **deload** week. It lets your body catch up so you come back stronger.\n\nMild muscle soreness for a day or two is normal. Pain that's sharp, in a joint, or getting worse is not — see a physio or doctor.",
+      "quiz": [
+        {
+          "question": "When do muscles actually get stronger?",
+          "options": ["During the workout", "During rest and recovery", "Only with supplements"],
+          "answer": 1
+        },
+        {
+          "question": "What happens when your check-in score is low?",
+          "options": ["Today's session is trimmed and made gentler", "You get extra sets", "Nothing changes"],
+          "answer": 0
+        },
+        {
+          "question": "Sharp joint pain that's getting worse means…",
+          "options": ["Train through it", "See a physio or doctor", "Do more stretching"],
+          "answer": 1
+        }
+      ]
+    },
+    {
+      "slug": "effort-vs-pain",
+      "title": "Effort or pain?",
+      "summary": "Know the difference between good hard work and a warning sign.",
+      "duration_sec": 120,
+      "pattern": null,
+      "exercises": [],
+      "body_md": "Training should feel challenging. It should never feel **dangerous**. Learning the difference keeps you training for years.\n\n**Normal effort feels like:**\n\n- A burning feeling in the working muscle that fades soon after the set.\n- Heavy breathing and a fast heartbeat that settle when you rest.\n- Muscle soreness a day or two later that eases as you move.\n\n**Stop and press \"This hurts\" if you feel:**\n\n- Sharp, stabbing or pinching pain, especially in a joint.\n- Pain that makes you change how you move.\n- Numbness, tingling, or pain shooting down an arm or leg.\n\n**Stop exercising and get medical help right away** if you have chest pain or pressure, feel faint or dizzy, or are unusually short of breath.\n\nWhen you press **This hurts**, Sibrix Fit stops the exercise and offers a gentler option. If pain keeps coming back, please see a physiotherapist or doctor. Sibrix Fit is a coach, not a medical service.",
+      "quiz": [
+        {
+          "question": "A burning feeling in the working muscle that fades after the set is…",
+          "options": ["Normal effort", "An injury", "A reason to stop forever"],
+          "answer": 0
+        },
+        {
+          "question": "Sharp pain in your knee during lunges — what do you do?",
+          "options": ["Push through it", "Stop and press This hurts", "Do it faster"],
+          "answer": 1
+        },
+        {
+          "question": "Chest pain or feeling faint during exercise means…",
+          "options": ["Rest 30 seconds and continue", "Stop and get medical help right away", "Drink water and carry on"],
+          "answer": 1
+        }
+      ]
+    }
+  ]
+}

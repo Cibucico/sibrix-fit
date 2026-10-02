@@ -1,0 +1,186 @@
+{
+  "programmes": [
+    {
+      "slug": "beginner-home",
+      "name": "Beginner Home",
+      "description": "Three full-body sessions a week using only your body weight and things you already have at home: a wall, a chair and a sturdy table. Learn the basic movements and build a habit.",
+      "level": "beginner",
+      "goal": "get_fit",
+      "days_per_week": 3,
+      "session_minutes": 30,
+      "weeks": 6,
+      "equipment": ["none", "wall", "chair_or_box", "bench_or_table"],
+      "is_free": true,
+      "days": [
+        {
+          "name": "Full Body A",
+          "exercises": [
+            { "slug": "bodyweight-squat" },
+            { "slug": "knee-push-up" },
+            { "slug": "glute-bridge" },
+            { "slug": "bird-dog" },
+            { "slug": "forearm-plank" }
+          ]
+        },
+        {
+          "name": "Full Body B",
+          "exercises": [
+            { "slug": "reverse-lunge" },
+            { "slug": "incline-push-up" },
+            { "slug": "superman" },
+            { "slug": "dead-bug" },
+            { "slug": "side-plank" }
+          ]
+        },
+        {
+          "name": "Full Body C",
+          "exercises": [
+            { "slug": "box-squat" },
+            { "slug": "wall-push-up" },
+            { "slug": "glute-bridge" },
+            { "slug": "jumping-jack" },
+            { "slug": "wall-sit" }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "beginner-gym",
+      "name": "Beginner Gym",
+      "description": "Your first gym programme. Three full-body sessions a week with dumbbells and a bench, so you learn to squat, hinge, push, pull and carry with good form before moving to barbells.",
+      "level": "beginner",
+      "goal": "build_strength",
+      "days_per_week": 3,
+      "session_minutes": 45,
+      "weeks": 6,
+      "equipment": ["dumbbell", "bench", "bench_or_chair", "box_or_step"],
+      "is_free": false,
+      "days": [
+        {
+          "name": "Full Body A",
+          "exercises": [
+            { "slug": "goblet-squat" },
+            { "slug": "dumbbell-bench-press" },
+            { "slug": "dumbbell-row" },
+            { "slug": "dumbbell-lateral-raise" },
+            { "slug": "forearm-plank" }
+          ]
+        },
+        {
+          "name": "Full Body B",
+          "exercises": [
+            { "slug": "dumbbell-romanian-deadlift" },
+            { "slug": "dumbbell-shoulder-press" },
+            { "slug": "dumbbell-step-up" },
+            { "slug": "dumbbell-biceps-curl" },
+            { "slug": "dead-bug" }
+          ]
+        },
+        {
+          "name": "Full Body C",
+          "exercises": [
+            { "slug": "goblet-squat" },
+            { "slug": "dumbbell-bench-press" },
+            { "slug": "dumbbell-row" },
+            { "slug": "dumbbell-overhead-triceps-extension" },
+            { "slug": "dumbbell-farmers-carry" }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "intermediate-strength",
+      "name": "Intermediate Strength",
+      "description": "Four sessions a week split into upper and lower days, built around the barbell squat, deadlift, bench press and overhead press. For people who already train and can do the dumbbell versions with good form.",
+      "level": "intermediate",
+      "goal": "build_strength",
+      "days_per_week": 4,
+      "session_minutes": 60,
+      "weeks": 8,
+      "equipment": ["barbell", "rack", "squat_rack", "bench", "dumbbell", "bench_or_chair", "box_or_step", "sturdy_table_or_bar"],
+      "is_free": false,
+      "days": [
+        {
+          "name": "Upper A",
+          "exercises": [
+            { "slug": "bench-press", "sets": 4 },
+            { "slug": "barbell-row", "sets": 4 },
+            { "slug": "dumbbell-shoulder-press" },
+            { "slug": "inverted-row" },
+            { "slug": "dumbbell-overhead-triceps-extension" }
+          ]
+        },
+        {
+          "name": "Lower A",
+          "exercises": [
+            { "slug": "back-squat", "sets": 4 },
+            { "slug": "dumbbell-romanian-deadlift" },
+            { "slug": "bulgarian-split-squat" },
+            { "slug": "hollow-hold" }
+          ]
+        },
+        {
+          "name": "Upper B",
+          "exercises": [
+            { "slug": "overhead-press", "sets": 4 },
+            { "slug": "dumbbell-row" },
+            { "slug": "dumbbell-bench-press" },
+            { "slug": "dumbbell-biceps-curl" },
+            { "slug": "dumbbell-lateral-raise" }
+          ]
+        },
+        {
+          "name": "Lower B",
+          "exercises": [
+            { "slug": "deadlift", "sets": 4 },
+            { "slug": "goblet-squat" },
+            { "slug": "dumbbell-step-up" },
+            { "slug": "side-plank" }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "busy-parent-20",
+      "name": "Busy Parent 20-min",
+      "description": "Three 20-minute bodyweight sessions you can do in the lounge while the kettle boils or the kids nap. No equipment, no travel, no excuses.",
+      "level": "beginner",
+      "goal": "get_fit",
+      "days_per_week": 3,
+      "session_minutes": 20,
+      "weeks": 6,
+      "equipment": ["none"],
+      "is_free": false,
+      "days": [
+        {
+          "name": "Quick Full Body A",
+          "exercises": [
+            { "slug": "bodyweight-squat", "sets": 2 },
+            { "slug": "knee-push-up", "sets": 2 },
+            { "slug": "glute-bridge", "sets": 2 },
+            { "slug": "forearm-plank", "sets": 2 }
+          ]
+        },
+        {
+          "name": "Quick Full Body B",
+          "exercises": [
+            { "slug": "reverse-lunge", "sets": 2 },
+            { "slug": "push-up", "sets": 2 },
+            { "slug": "mountain-climber", "sets": 2 },
+            { "slug": "dead-bug", "sets": 2 }
+          ]
+        },
+        {
+          "name": "Quick Full Body C",
+          "exercises": [
+            { "slug": "split-squat", "sets": 2 },
+            { "slug": "knee-push-up", "sets": 2 },
+            { "slug": "superman", "sets": 2 },
+            { "slug": "jumping-jack", "sets": 2 },
+            { "slug": "side-plank", "sets": 2 }
+          ]
+        }
+      ]
+    }
+  ]
+}
