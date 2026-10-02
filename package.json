@@ -38,6 +38,7 @@
     "eslint-config-expo": "~57.0.2",
     "jest": "~29.7.0",
     "jest-expo": "~57.0.5",
+    "supabase": "^2.119.0",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3"
   },
@@ -54,7 +55,10 @@
   },
   "jest": {
     "preset": "jest-expo",
-    "testPathIgnorePatterns": ["/node_modules/", "/supabase/"]
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/supabase/"
+    ]
   },
   "private": true
 }
