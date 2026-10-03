@@ -53,6 +53,7 @@
     "lint": "eslint .",
     "seed:build": "tsx supabase/seed/build-seed.ts",
     "i18n:sync": "tsx scripts/sync-locales.ts",
+    "test:rls": "node scripts/test-rls.mjs",
     "check": "npm run typecheck && npm run lint && npm test"
   },
   "jest": {

@@ -8,7 +8,9 @@ import { Button } from '../../src/components/Button';
 import { Card } from '../../src/components/Card';
 import { Chip } from '../../src/components/Chip';
 import { Screen } from '../../src/components/Screen';
+import { AccountCard } from '../../src/features/profile/AccountCard';
 import { useConsents, useProfile, useUpdateProfile } from '../../src/features/profile/hooks';
+import { SyncCard } from '../../src/features/profile/SyncCard';
 import { LANGUAGES, type Language, setLanguage } from '../../src/i18n';
 import { colors, space } from '../../src/theme/tokens';
 
@@ -30,10 +32,8 @@ export default function ProfileScreen() {
         {t('profile.title')}
       </AppText>
 
-      <Card>
-        <AppText variant="heading">{t('profile.guest')}</AppText>
-        <AppText tone="muted">{t('profile.guestBody')}</AppText>
-      </Card>
+      <AccountCard />
+      <SyncCard />
 
       <Card>
         <AppText variant="heading">{t('profile.language')}</AppText>
