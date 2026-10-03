@@ -159,6 +159,7 @@ export function planOnboardingWrites(opts: {
           programme_id: programme.id,
           started_on: localDate(now),
           current_week: 1,
+          next_day_index: 1,
           status: 'active',
         },
       });

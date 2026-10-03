@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { LANGUAGES } from '../../i18n/languages';
-import { EquipmentSchema, LevelSchema } from './content';
+import { EquipmentSchema, LevelSchema, TargetSchema } from './content';
 
 // Local shapes of synced user rows (without user_id / server timestamps).
 
@@ -66,6 +66,79 @@ export const UserProgrammeSchema = z.object({
   programme_id: z.uuid(),
   started_on: z.iso.date(),
   current_week: z.number().int().min(1),
+  /** Which day of the week's template comes next (1-based). */
+  next_day_index: z.number().int().min(1).default(1),
   status: z.enum(['active', 'paused', 'completed']),
 });
 export type UserProgramme = z.infer<typeof UserProgrammeSchema>;
+
+// ---- Phase 2: training records ----
+
+const uuid = z.uuid();
+const nullableNumber = z.number().nullable();
+
+export const ReadinessCheckinSchema = z.object({
+  checkin_date: z.iso.date(),
+  sleep: z.number().int().min(1).max(5),
+  soreness: z.number().int().min(1).max(5),
+  energy: z.number().int().min(1).max(5),
+});
+export type ReadinessCheckin = z.infer<typeof ReadinessCheckinSchema>;
+
+/** One planned exercise, as stored with the workout (see workout_logs.plan). */
+export const PlannedItemSchema = z.object({
+  slot_exercise_id: uuid,
+  exercise_id: uuid,
+  sets: z.number().int().min(1).max(10),
+  target: TargetSchema,
+  load_kg: nullableNumber,
+});
+export type PlannedItem = z.infer<typeof PlannedItemSchema>;
+
+export const WorkoutLogSchema = z.object({
+  programme_workout_id: uuid.nullable(),
+  user_programme_id: uuid.nullable(),
+  readiness_checkin_id: uuid.nullable(),
+  status: z.enum(['in_progress', 'completed', 'abandoned']),
+  started_at: timestamp,
+  completed_at: timestamp.nullable(),
+  duration_sec: z.number().int().nonnegative().nullable(),
+  notes: z.string().nullable(),
+  plan: z.array(PlannedItemSchema).nullable(),
+});
+export type WorkoutLog = z.infer<typeof WorkoutLogSchema>;
+
+export const SetLogSchema = z.object({
+  workout_log_id: uuid,
+  exercise_id: uuid,
+  set_index: z.number().int().min(1),
+  reps: z.number().int().nonnegative().nullable(),
+  seconds: z.number().int().nonnegative().nullable(),
+  load_kg: nullableNumber,
+  rpe: z.number().min(1).max(10).nullable(),
+  completed: z.boolean(),
+  pain_flag: z.boolean(),
+});
+export type SetLog = z.infer<typeof SetLogSchema>;
+
+export const UserExerciseStateSchema = z.object({
+  exercise_id: uuid,
+  current_exercise_id: uuid,
+  working_load_kg: nullableNumber,
+  consecutive_misses: z.number().int().nonnegative(),
+  target_seconds: z.number().int().positive().nullable(),
+  extra_sets: z.number().int().min(0).max(5),
+});
+export type UserExerciseState = z.infer<typeof UserExerciseStateSchema>;
+
+const jsonValue = z.union([z.string(), z.number(), z.boolean(), z.null()]);
+
+export const PlanChangeRecordSchema = z.object({
+  exercise_id: uuid.nullable(),
+  kind: z.string().min(1),
+  change: z.record(z.string(), jsonValue),
+  reason_key: z.string().min(1),
+  reason_params: z.record(z.string(), z.union([z.string(), z.number()])),
+  created_at: timestamp,
+});
+export type PlanChangeRecord = z.infer<typeof PlanChangeRecordSchema>;

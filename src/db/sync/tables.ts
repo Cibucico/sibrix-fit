@@ -3,8 +3,13 @@ import type { z } from 'zod';
 import {
   ConsentSchema,
   HealthScreenSchema,
+  PlanChangeRecordSchema,
   ProfileSchema,
+  ReadinessCheckinSchema,
+  SetLogSchema,
+  UserExerciseStateSchema,
   UserProgrammeSchema,
+  WorkoutLogSchema,
 } from '../../lib/schemas/user';
 
 export type SyncTableConfig = {
@@ -20,15 +25,20 @@ export type SyncTableConfig = {
 };
 
 /**
- * Synced user tables, in dependency order: consents are pushed before the
- * health data that RLS only accepts once consent exists. Phase 2+ tables
- * (workout_logs, set_logs, readiness_checkins…) are added here as they ship.
+ * Synced user tables. Pushes follow the outbox's write order (so a batch
+ * writing a check-in, then a workout, then its sets arrives in FK order);
+ * this order is used for pulls.
  */
 export const SYNC_TABLES = {
   consents: { schema: ConsentSchema, appendOnly: true },
   profiles: { schema: ProfileSchema, singletonId: 'me', appendOnly: false },
   health_screens: { schema: HealthScreenSchema, appendOnly: true },
   user_programmes: { schema: UserProgrammeSchema, appendOnly: false },
+  readiness_checkins: { schema: ReadinessCheckinSchema, appendOnly: false },
+  workout_logs: { schema: WorkoutLogSchema, appendOnly: false },
+  set_logs: { schema: SetLogSchema, appendOnly: false },
+  user_exercise_state: { schema: UserExerciseStateSchema, appendOnly: false },
+  plan_changes: { schema: PlanChangeRecordSchema, appendOnly: false },
 } as const satisfies Record<string, SyncTableConfig>;
 
 export type SyncTable = keyof typeof SYNC_TABLES;

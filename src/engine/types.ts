@@ -3,6 +3,7 @@ import type { Equipment, Level, MuscleGroup, Pattern, Target } from '../lib/sche
 /** The parts of an exercise the engine needs. */
 export type EngineExercise = {
   id: string;
+  slug: string;
   name: string;
   pattern: Pattern;
   level: Level;
