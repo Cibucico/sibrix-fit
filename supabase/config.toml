@@ -137,7 +137,7 @@ enabled = true
 # This feature is only available on the hosted platform.
 [storage.analytics]
 enabled = true
-max_namespaces = 5
+max_namespaces = 10
 max_tables = 10
 max_catalogs = 2
 
@@ -248,6 +248,13 @@ otp_expiry = 3600
 # [auth.email.template.invite]
 # subject = "You have been invited"
 # content_path = "./supabase/templates/invite.html"
+
+# Guest -> email upgrade: the app asks for the one-time code, so the email must show it.
+# Supabase rejects template changes on the free plan with the default email
+# provider. Uncomment once custom SMTP is configured (needed before launch).
+# [auth.email.template.email_change]
+# subject = "Your Sibrix Fit code"
+# content_path = "./supabase/templates/email_change.html"
 
 # Uncomment to customize notification email template
 # [auth.email.notification.password_changed]
