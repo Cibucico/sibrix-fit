@@ -215,7 +215,7 @@
     "emailLabel": "Email address",
     "emailPlaceholder": "you@example.com",
     "sendCode": "Send code",
-    "codeLabel": "6-digit code",
+    "codeLabel": "Code from the email",
     "codeSent": "We sent a code to {{email}}. Enter it below.",
     "verify": "Verify",
     "emailSaved": "Email added. Your account is now safe.",
