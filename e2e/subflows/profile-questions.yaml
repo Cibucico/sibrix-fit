@@ -1,0 +1,20 @@
+# Shared steps: welcome screen through injuries (a beginner with a chair, 3 days, 30 min).
+appId: za.co.sibrix.fit
+---
+- assertVisible: "Train smarter. Feel stronger."
+- tapOn: "Let's start"
+- tapOn: "English"
+- tapOn: "Continue"
+- tapOn: "Get fit and healthy"
+- tapOn: "Continue"
+- tapOn: "New or returning — less than 6 months"
+- tapOn: "Continue"
+- tapOn: "Sturdy chair, box or step"
+- tapOn: "Continue"
+- tapOn: "3 days"
+- tapOn: "Continue"
+- tapOn: "30 min"
+- tapOn: "Continue"
+- tapOn: "Knees"
+- tapOn: "Continue"
+- assertVisible: "Quick health check"

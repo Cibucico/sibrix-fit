@@ -1,0 +1,22 @@
+# Declining POPIA consent: no health data is kept, user lands in the library,
+# and Today offers a way back in.
+appId: za.co.sibrix.fit
+name: Onboarding without consent
+tags: [onboarding, privacy]
+---
+- launchApp:
+    clearState: true
+- runFlow: subflows/profile-questions.yaml
+- runFlow: subflows/health-all-no.yaml
+- tapOn: "Continue"
+- tapOn: "I understand this is not medical advice"
+- tapOn: "Continue"
+- tapOn: "Not now"
+- assertVisible: "No problem"
+- tapOn: "Browse the library only"
+- assertVisible: "Exercise library"
+- tapOn: "Today"
+- assertVisible: "You haven't picked a programme yet."
+- assertVisible: "Finish setting up your plan"
+- tapOn: "Profile"
+- assertVisible: "Not given"

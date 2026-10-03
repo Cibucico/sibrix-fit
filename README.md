@@ -1,16 +1,30 @@
-# Sibrix Fit — Starter Pack
+# Sibrix Fit
 
-What's inside
-- CLAUDE.md                          Project rules Claude Code reads every session
-- KICKOFF_PROMPT.md                  The first prompt to paste into Claude Code
-- supabase/seed/exercises.seed.json  40 exercises with steps, form cues and skill tree links
+Adaptive fitness coaching app for South Africa. Expo (SDK 57) + TypeScript + Supabase.
+Project rules: [CLAUDE.md](CLAUDE.md). Build phases: [KICKOFF_PROMPT.md](KICKOFF_PROMPT.md).
 
-How to start (Claude desktop app, Code tab)
-1. Unzip this folder somewhere on your computer, e.g. Documents/sibrix-fit
-2. Open the Claude desktop app and go to the Code tab
-3. Select the sibrix-fit folder as the project folder
-4. Turn on plan mode (Shift+Tab until it shows plan mode)
-5. Open KICKOFF_PROMPT.md, copy everything, paste it in and send
-6. Review the plan, ask for changes if needed, then approve
+## Run it
 
-Prefer the terminal? cd into the folder, run `claude`, then follow steps 4 to 6.
+```bash
+npm install
+cp .env.example .env        # fill in the Supabase URL + publishable key
+npm run web                 # or: npm start, then scan the QR code with Expo Go
+```
+
+Without a `.env` the app runs fully on-device (no sync).
+
+## Checks
+
+| Command | What it does |
+| --- | --- |
+| `npm run typecheck` | Strict TypeScript |
+| `npm run lint` | ESLint, including the no-hardcoded-text rule (use this, not `npx eslint`) |
+| `npm test` | Jest: engine, sync, onboarding, i18n, contrast |
+| `npm run test:rls` | Migrations + seed + RLS checks in a throwaway Postgres (needs Docker running) |
+| `maestro test e2e/*.yaml` | Phone flows (see [e2e/README.md](e2e/README.md)) |
+
+## Data
+
+- `supabase/seed/*.seed.json` → `npm run seed:build` → `supabase/seed.sql` + `src/db/content-snapshot.json`
+- `npm run i18n:sync` adds new English keys to the zu/xh/af/st files
+- Supabase project `rdwgsvfsazcmtuflcond` (London). Push schema with `npx supabase db push`.

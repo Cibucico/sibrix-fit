@@ -1,0 +1,32 @@
+# Happy path: full onboarding with consent ends on Today with a programme.
+appId: za.co.sibrix.fit
+name: Onboarding with consent
+tags: [onboarding, smoke]
+---
+- launchApp:
+    clearState: true
+- runFlow: subflows/profile-questions.yaml
+- runFlow: subflows/health-all-no.yaml
+- tapOn: "Continue"
+- assertVisible: "Not medical advice"
+# Disclaimer must be ticked before Continue works.
+- assertVisible:
+    text: "Continue"
+    enabled: false
+- tapOn: "I understand this is not medical advice"
+- tapOn: "Continue"
+- assertVisible: "Your data, your choice"
+- assertVisible:
+    text: "I agree"
+    enabled: false
+- tapOn: "I consent to Sibrix Fit storing my health information for coaching"
+- tapOn: "I agree"
+- assertVisible: "Your plan is ready"
+- assertVisible: "Beginner Home"
+- tapOn: "Let's go"
+- assertVisible: "Full Body A"
+- assertVisible: "Beginner Home · Week 1 · Day 1.*"
+# Relaunch: the profile was saved on the device, so onboarding is skipped.
+- stopApp
+- launchApp
+- assertVisible: "Full Body A"

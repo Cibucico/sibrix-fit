@@ -1,0 +1,24 @@
+# Answers "No" to all 8 health-check questions (labels are "No: <question>").
+appId: za.co.sibrix.fit
+---
+- assertVisible:
+    text: "Continue"
+    enabled: false
+- tapOn: "No: Has a doctor ever said you have a heart condition.*"
+- tapOn: "No: Do you feel pain in your chest.*"
+- tapOn: "No: In the past 12 months.*"
+- scrollUntilVisible:
+    element: "No: Have you been diagnosed.*"
+- tapOn: "No: Have you been diagnosed.*"
+- scrollUntilVisible:
+    element: "No: Do you take prescribed medicine.*"
+- tapOn: "No: Do you take prescribed medicine.*"
+- scrollUntilVisible:
+    element: "No: Do you have a bone, joint or muscle problem.*"
+- tapOn: "No: Do you have a bone, joint or muscle problem.*"
+- scrollUntilVisible:
+    element: "No: Has a doctor said you should only exercise.*"
+- tapOn: "No: Has a doctor said you should only exercise.*"
+- scrollUntilVisible:
+    element: "No: Are you pregnant.*"
+- tapOn: "No: Are you pregnant.*"

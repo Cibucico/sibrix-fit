@@ -1,0 +1,22 @@
+# A "yes" on the health check shows the see-a-doctor warning and blocks
+# Continue until it is acknowledged.
+appId: za.co.sibrix.fit
+name: Health check flags a yes answer
+tags: [onboarding, safety]
+---
+- launchApp:
+    clearState: true
+- runFlow: subflows/profile-questions.yaml
+- runFlow: subflows/health-all-no.yaml
+- scrollUntilVisible:
+    element: "Yes: Do you have a bone, joint or muscle problem.*"
+    direction: UP
+- tapOn: "Yes: Do you have a bone, joint or muscle problem.*"
+- scrollUntilVisible:
+    element: "Please check with a doctor first"
+- assertVisible:
+    text: "Continue"
+    enabled: false
+- tapOn: "I understand and will check with a doctor"
+- tapOn: "Continue"
+- assertVisible: "Not medical advice"

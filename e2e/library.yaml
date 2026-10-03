@@ -1,0 +1,31 @@
+# Library search, filters and exercise detail. Runs after onboarding-consent
+# (the app must already be set up).
+appId: za.co.sibrix.fit
+name: Exercise library
+tags: [library, smoke]
+---
+- launchApp
+- tapOn: "Library"
+- assertVisible: "40 exercises"
+- tapOn: "Search exercises"
+- inputText: "push"
+- assertVisible: "6 exercises"
+- tapOn: "Clear search"
+- assertVisible: "40 exercises"
+- tapOn: "Show filters"
+- tapOn: "Hinge"
+- tapOn: "Dumbbells"
+- assertVisible: "1 exercise"
+- assertVisible: "Dumbbell Romanian Deadlift"
+- tapOn: "Clear filters"
+- assertVisible: "40 exercises"
+- tapOn: "Hide filters"
+- tapOn: "Search exercises"
+- inputText: "push-up"
+- tapOn: "Open Push-Up"
+- assertVisible: "3 sets × 6–12 reps"
+- assertVisible: "How to do it"
+- scrollUntilVisible:
+    element: "Next challenge.*"
+- tapOn: "Next challenge.*"
+- assertVisible: "Decline Push-Up"
