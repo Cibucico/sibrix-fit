@@ -1,5 +1,5 @@
 import { getLocales } from 'expo-localization';
-import i18n from 'i18next';
+import { createInstance } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
 import af from './locales/af.json';
@@ -18,6 +18,9 @@ export function deviceLanguage(): Language {
   }
   return 'en';
 }
+
+// Our own instance; initReactI18next registers it for useTranslation().
+const i18n = createInstance();
 
 void i18n.use(initReactI18next).init({
   resources: {

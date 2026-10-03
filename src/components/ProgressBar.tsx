@@ -10,9 +10,9 @@ type Props = { value: number; label: string };
 export function ProgressBar({ value, label }: Props) {
   const progress = useSharedValue(value);
   useEffect(() => {
-    progress.value = withSpring(Math.max(0, Math.min(1, value)), motion.enter);
+    progress.set(withSpring(Math.max(0, Math.min(1, value)), motion.enter));
   }, [value, progress]);
-  const fill = useAnimatedStyle(() => ({ width: `${progress.value * 100}%` }));
+  const fill = useAnimatedStyle(() => ({ width: `${progress.get() * 100}%` }));
 
   return (
     <View

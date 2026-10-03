@@ -21,7 +21,7 @@ export function PressableScale({
   ...rest
 }: PressableScaleProps) {
   const scale = useSharedValue(1);
-  const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
 
   return (
     <AnimatedPressable
@@ -29,11 +29,11 @@ export function PressableScale({
       disabled={disabled}
       hitSlop={touch.hitSlop}
       onPressIn={(e) => {
-        scale.value = withSpring(motion.pressScale, motion.press);
+        scale.set(withSpring(motion.pressScale, motion.press));
         onPressIn?.(e);
       }}
       onPressOut={() => {
-        scale.value = withSpring(1, motion.press);
+        scale.set(withSpring(1, motion.press));
       }}
       onPress={(e) => {
         if (haptic) feedback(haptic);
