@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { DbProvider } from '../src/db/DbProvider';
+import { LanguageSync } from '../src/features/profile/LanguageSync';
 import { colors } from '../src/theme/tokens';
 
 export default function RootLayout() {
@@ -25,6 +26,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <DbProvider>
+          <LanguageSync />
           <StatusBar style="light" />
           <Stack
             screenOptions={{
@@ -37,6 +39,7 @@ export default function RootLayout() {
               animation: 'slide_from_right',
             }}
           >
+            <Stack.Screen name="onboarding" options={{ gestureEnabled: false, animation: 'fade' }} />
             <Stack.Screen name="exercise/[slug]" options={{ headerShown: true }} />
             <Stack.Screen name="lesson/[slug]" options={{ headerShown: true }} />
           </Stack>

@@ -20,6 +20,9 @@ const PAIRS: [fg: keyof typeof colors, bg: keyof typeof colors][] = [
   ['danger', 'dangerSoft'],
   ['onDanger', 'danger'],
   ['warning', 'warningSoft'],
+  ['onAccent', 'warning'],
+  ['text', 'warningSoft'],
+  ['text', 'accentSoft'],
   ['success', 'bg'],
 ];
 

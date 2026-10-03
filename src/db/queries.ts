@@ -4,6 +4,8 @@ import {
   getExerciseBySlug,
   getExercisesByIds,
   getLessonBySlug,
+  getProgramme,
+  getProgrammeWorkout,
   listExercises,
   listLessons,
   listProgrammes,
@@ -40,6 +42,24 @@ export function useExercisesByIds(ids: readonly string[]) {
 export function useProgrammes() {
   const db = useDb();
   return useQuery({ queryKey: qk.programmes, queryFn: () => listProgrammes(db) });
+}
+
+export function useProgramme(id: string | undefined) {
+  const db = useDb();
+  return useQuery({
+    queryKey: ['content', 'programme', id],
+    queryFn: () => (id ? getProgramme(db, id) : null),
+    enabled: !!id,
+  });
+}
+
+export function useProgrammeWorkout(programmeId: string | undefined, week: number, dayIndex: number) {
+  const db = useDb();
+  return useQuery({
+    queryKey: ['content', 'programmeWorkout', programmeId, week, dayIndex],
+    queryFn: () => (programmeId ? getProgrammeWorkout(db, programmeId, week, dayIndex) : null),
+    enabled: !!programmeId,
+  });
 }
 
 export function useLessons() {

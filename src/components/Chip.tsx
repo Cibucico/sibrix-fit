@@ -16,7 +16,7 @@ export function Chip({ label, selected, onToggle }: Props) {
     <PressableScale
       accessibilityRole="checkbox"
       accessibilityLabel={label}
-      accessibilityState={{ checked: selected }}
+      aria-checked={selected}
       haptic="select"
       onPress={onToggle}
       style={[styles.chip, selected && styles.selected]}
