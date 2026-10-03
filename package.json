@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@expo/vector-icons": "^15.0.2",
     "@shopify/flash-list": "2.0.2",
     "@supabase/supabase-js": "^2.117.2",
     "@tanstack/react-query": "^5.104.1",
@@ -51,6 +52,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "seed:build": "tsx supabase/seed/build-seed.ts",
+    "i18n:sync": "tsx scripts/sync-locales.ts",
     "check": "npm run typecheck && npm run lint && npm test"
   },
   "jest": {

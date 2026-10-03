@@ -1,0 +1,295 @@
+{
+  "common": {
+    "appName": "",
+    "tagline": "",
+    "continue": "",
+    "back": "",
+    "skip": "",
+    "done": "",
+    "cancel": "",
+    "retry": "",
+    "loading": "",
+    "yes": "",
+    "no": "",
+    "minutes": "",
+    "seconds": "",
+    "stepOf": "",
+    "error": ""
+  },
+  "network": {
+    "offline": "",
+    "syncing": "",
+    "pending_one": "",
+    "pending_other": ""
+  },
+  "tabs": {
+    "today": "",
+    "library": "",
+    "learn": "",
+    "progress": "",
+    "profile": ""
+  },
+  "language": {
+    "names": {
+      "en": "",
+      "zu": "",
+      "xh": "",
+      "af": "",
+      "st": ""
+    },
+    "translationPending": ""
+  },
+  "onboarding": {
+    "welcome": {
+      "title": "",
+      "body": "",
+      "start": ""
+    },
+    "language": {
+      "title": "",
+      "hint": ""
+    },
+    "goal": {
+      "title": "",
+      "options": {
+        "get_fit": "",
+        "build_strength": "",
+        "build_muscle": "",
+        "lose_fat": "",
+        "move_better": ""
+      }
+    },
+    "level": {
+      "title": "",
+      "options": {
+        "beginner": "",
+        "intermediate": "",
+        "advanced": ""
+      }
+    },
+    "equipment": {
+      "title": "",
+      "hint": "",
+      "options": {
+        "chair_or_box": "",
+        "bench": "",
+        "dumbbell": "",
+        "barbell": "",
+        "sturdy_table_or_bar": ""
+      }
+    },
+    "days": {
+      "title": "",
+      "hint": "",
+      "value_one": "",
+      "value_other": ""
+    },
+    "minutes": {
+      "title": ""
+    },
+    "injuries": {
+      "title": "",
+      "hint": "",
+      "none": "",
+      "options": {
+        "knees": "",
+        "lower_back": "",
+        "shoulders": "",
+        "wrists": "",
+        "hips": "",
+        "ankles": "",
+        "neck": ""
+      },
+      "notesLabel": "",
+      "notesPlaceholder": ""
+    },
+    "health": {
+      "title": "",
+      "body": "",
+      "questions": {
+        "heart_or_bp": "",
+        "chest_pain": "",
+        "dizziness": "",
+        "chronic_condition": "",
+        "medication": "",
+        "bone_joint": "",
+        "supervised_only": "",
+        "pregnancy": ""
+      },
+      "flaggedTitle": "",
+      "flaggedBody": "",
+      "flaggedAck": "",
+      "answerAll": ""
+    },
+    "disclaimer": {
+      "title": "",
+      "body": "",
+      "accept": ""
+    },
+    "consent": {
+      "title": "",
+      "body": "",
+      "accept": "",
+      "agree": "",
+      "decline": "",
+      "declinedTitle": "",
+      "declinedBody": "",
+      "browseOnly": ""
+    },
+    "done": {
+      "title": "",
+      "body": "",
+      "programme": "",
+      "summary": "",
+      "go": ""
+    }
+  },
+  "today": {
+    "greeting": "",
+    "nextWorkout": "",
+    "weekDay": "",
+    "exerciseCount_one": "",
+    "exerciseCount_other": "",
+    "playerComingSoon": "",
+    "noProgramme": "",
+    "browseLibrary": "",
+    "finishSetup": ""
+  },
+  "library": {
+    "title": "",
+    "searchLabel": "",
+    "searchPlaceholder": "",
+    "clearSearch": "",
+    "filters": "",
+    "showFilters": "",
+    "hideFilters": "",
+    "clearFilters": "",
+    "results_one": "",
+    "results_other": "",
+    "empty": "",
+    "filterGroups": {
+      "pattern": "",
+      "equipment": "",
+      "level": "",
+      "muscle": ""
+    }
+  },
+  "exercise": {
+    "steps": "",
+    "formTips": "",
+    "mistakes": "",
+    "muscles": "",
+    "equipment": "",
+    "target": "",
+    "safety": "",
+    "easier": "",
+    "harder": "",
+    "perSide": "",
+    "repsTarget": "",
+    "timeTarget": "",
+    "rest": "",
+    "mediaPlaceholder": "",
+    "mediaLowData": "",
+    "openExercise": "",
+    "notFound": "",
+    "cameraCoach": ""
+  },
+  "learn": {
+    "title": "",
+    "subtitle": "",
+    "duration": "",
+    "relatedMoves": "",
+    "quizSoon": "",
+    "notFound": ""
+  },
+  "progress": {
+    "title": "",
+    "empty": ""
+  },
+  "profile": {
+    "title": "",
+    "guest": "",
+    "guestBody": "",
+    "signedInAs": "",
+    "addEmail": "",
+    "emailLabel": "",
+    "emailPlaceholder": "",
+    "sendCode": "",
+    "codeLabel": "",
+    "codeSent": "",
+    "verify": "",
+    "emailSaved": "",
+    "invalidEmail": "",
+    "invalidCode": "",
+    "needsOnline": "",
+    "cloudOff": "",
+    "language": "",
+    "dataMode": "",
+    "dataModeHint": "",
+    "sync": "",
+    "syncNow": "",
+    "lastSynced": "",
+    "neverSynced": "",
+    "consent": "",
+    "consentGiven": "",
+    "consentMissing": "",
+    "giveConsent": "",
+    "disclaimer": "",
+    "disclaimerShort": "",
+    "version": ""
+  },
+  "filters": {
+    "pattern": {
+      "push": "",
+      "pull": "",
+      "squat": "",
+      "lunge": "",
+      "hinge": "",
+      "core": "",
+      "carry": "",
+      "conditioning": "",
+      "isolation": ""
+    },
+    "level": {
+      "beginner": "",
+      "intermediate": "",
+      "advanced": ""
+    },
+    "equipmentGroup": {
+      "bodyweight": "",
+      "dumbbell": "",
+      "barbell": ""
+    },
+    "muscle": {
+      "chest": "",
+      "shoulders": "",
+      "triceps": "",
+      "biceps": "",
+      "upper_back": "",
+      "lats": "",
+      "lower_back": "",
+      "core": "",
+      "obliques": "",
+      "glutes": "",
+      "quads": "",
+      "hamstrings": "",
+      "calves": "",
+      "grip": "",
+      "full_body": ""
+    },
+    "equipment": {
+      "none": "",
+      "wall": "",
+      "bench": "",
+      "bench_or_chair": "",
+      "bench_or_table": "",
+      "box_or_step": "",
+      "chair_or_box": "",
+      "dumbbell": "",
+      "barbell": "",
+      "rack": "",
+      "squat_rack": "",
+      "sturdy_table_or_bar": ""
+    }
+  }
+}

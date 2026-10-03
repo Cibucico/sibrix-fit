@@ -1,0 +1,47 @@
+import '../src/i18n';
+
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useState } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { DbProvider } from '../src/db/DbProvider';
+import { colors } from '../src/theme/tokens';
+
+export default function RootLayout() {
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          // Queries read local SQLite, so they must run offline too.
+          queries: { networkMode: 'always', staleTime: Infinity, retry: false },
+          mutations: { networkMode: 'always' },
+        },
+      }),
+  );
+
+  return (
+    <SafeAreaProvider>
+      <QueryClientProvider client={queryClient}>
+        <DbProvider>
+          <StatusBar style="light" />
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: colors.bg },
+              headerStyle: { backgroundColor: colors.bg },
+              headerTintColor: colors.text,
+              headerShadowVisible: false,
+              headerTitle: '',
+              animation: 'slide_from_right',
+            }}
+          >
+            <Stack.Screen name="exercise/[slug]" options={{ headerShown: true }} />
+            <Stack.Screen name="lesson/[slug]" options={{ headerShown: true }} />
+          </Stack>
+        </DbProvider>
+      </QueryClientProvider>
+    </SafeAreaProvider>
+  );
+}

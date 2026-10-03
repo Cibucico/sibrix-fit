@@ -1,0 +1,295 @@
+{
+  "common": {
+    "appName": "Sibrix Fit",
+    "tagline": "Your personal coach that learns you.",
+    "continue": "Continue",
+    "back": "Back",
+    "skip": "Skip",
+    "done": "Done",
+    "cancel": "Cancel",
+    "retry": "Try again",
+    "loading": "Loading…",
+    "yes": "Yes",
+    "no": "No",
+    "minutes": "{{count}} min",
+    "seconds": "{{count}} s",
+    "stepOf": "Step {{current}} of {{total}}",
+    "error": "Something went wrong. Please try again."
+  },
+  "network": {
+    "offline": "You're offline. Everything still works and will sync later.",
+    "syncing": "Syncing…",
+    "pending_one": "{{count}} change waiting to sync",
+    "pending_other": "{{count}} changes waiting to sync"
+  },
+  "tabs": {
+    "today": "Today",
+    "library": "Library",
+    "learn": "Learn",
+    "progress": "Progress",
+    "profile": "Profile"
+  },
+  "language": {
+    "names": {
+      "en": "English",
+      "zu": "isiZulu",
+      "xh": "isiXhosa",
+      "af": "Afrikaans",
+      "st": "Sesotho"
+    },
+    "translationPending": "Translation in progress — showing English for now."
+  },
+  "onboarding": {
+    "welcome": {
+      "title": "Train smarter. Feel stronger.",
+      "body": "Sibrix Fit teaches you how to train and adapts every session to you. Let's set up your plan — it takes about two minutes.",
+      "start": "Let's start"
+    },
+    "language": {
+      "title": "Which language do you prefer?",
+      "hint": "You can change this later in your profile."
+    },
+    "goal": {
+      "title": "What's your main goal?",
+      "options": {
+        "get_fit": "Get fit and healthy",
+        "build_strength": "Get stronger",
+        "build_muscle": "Build muscle",
+        "lose_fat": "Lose body fat",
+        "move_better": "Move better, with less stiffness"
+      }
+    },
+    "level": {
+      "title": "How much training have you done?",
+      "options": {
+        "beginner": "New or returning — less than 6 months",
+        "intermediate": "I train regularly — 6 months to 2 years",
+        "advanced": "Experienced — more than 2 years"
+      }
+    },
+    "equipment": {
+      "title": "What equipment can you use?",
+      "hint": "Choose all that apply. Body weight is always included.",
+      "options": {
+        "chair_or_box": "Sturdy chair, box or step",
+        "bench": "Weight bench",
+        "dumbbell": "Dumbbells",
+        "barbell": "Barbell and rack",
+        "sturdy_table_or_bar": "Pull-up bar or sturdy table"
+      }
+    },
+    "days": {
+      "title": "How many days a week can you train?",
+      "hint": "Be realistic. Consistency beats big plans.",
+      "value_one": "{{count}} day",
+      "value_other": "{{count}} days"
+    },
+    "minutes": {
+      "title": "How long can each session be?"
+    },
+    "injuries": {
+      "title": "Any injuries or areas to be careful with?",
+      "hint": "We'll avoid or adapt moves that load these areas. This is health information and is only saved if you give consent in a later step.",
+      "none": "None",
+      "options": {
+        "knees": "Knees",
+        "lower_back": "Lower back",
+        "shoulders": "Shoulders",
+        "wrists": "Wrists",
+        "hips": "Hips",
+        "ankles": "Ankles",
+        "neck": "Neck"
+      },
+      "notesLabel": "Anything else we should know? (optional)",
+      "notesPlaceholder": "e.g. old knee injury, cleared by physio"
+    },
+    "health": {
+      "title": "Quick health check",
+      "body": "Answer honestly. If you answer yes to any question, please speak to a doctor before you start training.",
+      "questions": {
+        "heart_or_bp": "Has a doctor ever said you have a heart condition or high blood pressure?",
+        "chest_pain": "Do you feel pain in your chest at rest, during daily activities, or when you exercise?",
+        "dizziness": "In the past 12 months, have you lost your balance because of dizziness, or lost consciousness?",
+        "chronic_condition": "Have you been diagnosed with another long-term medical condition?",
+        "medication": "Do you take prescribed medicine for a long-term medical condition?",
+        "bone_joint": "Do you have a bone, joint or muscle problem that could get worse with more activity?",
+        "supervised_only": "Has a doctor said you should only exercise under medical supervision?",
+        "pregnancy": "Are you pregnant, or have you given birth in the last 6 months?"
+      },
+      "flaggedTitle": "Please check with a doctor first",
+      "flaggedBody": "Because you answered yes to at least one question, we recommend you speak to a doctor or physiotherapist before you start. Show them your plan. If you continue, start gently and stop if anything feels wrong.",
+      "flaggedAck": "I understand and will check with a doctor",
+      "answerAll": "Please answer every question to continue."
+    },
+    "disclaimer": {
+      "title": "Not medical advice",
+      "body": "Sibrix Fit gives general exercise guidance. It is not a medical service and cannot diagnose or treat any condition.\n\nYou are responsible for training within your limits. Stop immediately if you feel pain, dizziness, chest discomfort or unusual shortness of breath, and get medical help.\n\nIf you have an injury or medical condition, speak to a doctor or physiotherapist before you start.",
+      "accept": "I understand this is not medical advice"
+    },
+    "consent": {
+      "title": "Your data, your choice",
+      "body": "To coach you safely we need to store some health information: your health check answers, injuries or limits, and later your check-ins and body weight.\n\nUnder POPIA this is special personal information. We only use it to personalise your training. We never sell it or use it for advertising.\n\nYour data is stored securely with our cloud provider, whose servers may be outside South Africa. You can download or delete all your data at any time from your profile.",
+      "accept": "I consent to Sibrix Fit storing my health information for coaching",
+      "agree": "I agree",
+      "decline": "Not now",
+      "declinedTitle": "No problem",
+      "declinedBody": "Without consent we can't store your health answers or personalise your training. You can still browse the exercise library and lessons, and give consent later from your profile.",
+      "browseOnly": "Browse the library only"
+    },
+    "done": {
+      "title": "Your plan is ready",
+      "body": "We picked a programme for you based on your answers. It will adapt as you train.",
+      "programme": "Your programme",
+      "summary": "{{days}} days a week · {{minutes}} min · {{weeks}} weeks",
+      "go": "Let's go"
+    }
+  },
+  "today": {
+    "greeting": "Ready to train?",
+    "nextWorkout": "Next workout",
+    "weekDay": "Week {{week}} · Day {{day}}",
+    "exerciseCount_one": "{{count}} exercise",
+    "exerciseCount_other": "{{count}} exercises",
+    "playerComingSoon": "The workout player arrives in the next update. For now, preview your exercises below.",
+    "noProgramme": "You haven't picked a programme yet.",
+    "browseLibrary": "Browse the library",
+    "finishSetup": "Finish setting up your plan"
+  },
+  "library": {
+    "title": "Exercise library",
+    "searchLabel": "Search exercises",
+    "searchPlaceholder": "Search, e.g. squat",
+    "clearSearch": "Clear search",
+    "filters": "Filters",
+    "showFilters": "Show filters",
+    "hideFilters": "Hide filters",
+    "clearFilters": "Clear filters",
+    "results_one": "{{count}} exercise",
+    "results_other": "{{count}} exercises",
+    "empty": "No exercises match. Try fewer filters.",
+    "filterGroups": {
+      "pattern": "Movement",
+      "equipment": "Equipment",
+      "level": "Level",
+      "muscle": "Muscle"
+    }
+  },
+  "exercise": {
+    "steps": "How to do it",
+    "formTips": "Form cues",
+    "mistakes": "Common mistakes",
+    "muscles": "Muscles worked",
+    "equipment": "Equipment",
+    "target": "Target",
+    "safety": "Safety",
+    "easier": "Easier option",
+    "harder": "Next challenge",
+    "perSide": "each side",
+    "repsTarget": "{{sets}} sets × {{low}}–{{high}} reps",
+    "timeTarget": "{{sets}} sets × {{seconds}} s",
+    "rest": "Rest {{seconds}} s",
+    "mediaPlaceholder": "Video coming soon",
+    "mediaLowData": "Low-data mode: video downloads on Wi-Fi",
+    "openExercise": "Open {{name}}",
+    "notFound": "Exercise not found.",
+    "cameraCoach": "Camera form coach ready"
+  },
+  "learn": {
+    "title": "Learn",
+    "subtitle": "Two-minute lessons that make every workout better.",
+    "duration": "{{minutes}} min read",
+    "relatedMoves": "Moves in this lesson",
+    "quizSoon": "Quick quiz coming soon.",
+    "notFound": "Lesson not found."
+  },
+  "progress": {
+    "title": "Progress",
+    "empty": "Your streaks, personal bests and charts will appear here after your first workouts."
+  },
+  "profile": {
+    "title": "Profile",
+    "guest": "Guest account",
+    "guestBody": "Your progress is saved on this phone. Add your email to keep it safe if you change phones.",
+    "signedInAs": "Signed in as {{email}}",
+    "addEmail": "Add your email",
+    "emailLabel": "Email address",
+    "emailPlaceholder": "you@example.com",
+    "sendCode": "Send code",
+    "codeLabel": "6-digit code",
+    "codeSent": "We sent a code to {{email}}. Enter it below.",
+    "verify": "Verify",
+    "emailSaved": "Email added. Your account is now safe.",
+    "invalidEmail": "Please enter a valid email address.",
+    "invalidCode": "That code didn't work. Check it and try again.",
+    "needsOnline": "You need to be online to do this.",
+    "cloudOff": "Cloud sync isn't set up on this build, so your data stays on this phone.",
+    "language": "Language",
+    "dataMode": "Low-data mode",
+    "dataModeHint": "Show thumbnails only and download videos on Wi-Fi.",
+    "sync": "Sync",
+    "syncNow": "Sync now",
+    "lastSynced": "Last synced {{time}}",
+    "neverSynced": "Not synced yet",
+    "consent": "Health data consent",
+    "consentGiven": "Given",
+    "consentMissing": "Not given",
+    "giveConsent": "Review and give consent",
+    "disclaimer": "Not medical advice",
+    "disclaimerShort": "Sibrix Fit gives general exercise guidance only. See a doctor or physiotherapist for pain, injury or medical conditions.",
+    "version": "Version {{version}}"
+  },
+  "filters": {
+    "pattern": {
+      "push": "Push",
+      "pull": "Pull",
+      "squat": "Squat",
+      "lunge": "Lunge",
+      "hinge": "Hinge",
+      "core": "Core",
+      "carry": "Carry",
+      "conditioning": "Cardio",
+      "isolation": "Isolation"
+    },
+    "level": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "equipmentGroup": {
+      "bodyweight": "Body weight",
+      "dumbbell": "Dumbbells",
+      "barbell": "Barbell"
+    },
+    "muscle": {
+      "chest": "Chest",
+      "shoulders": "Shoulders",
+      "triceps": "Triceps",
+      "biceps": "Biceps",
+      "upper_back": "Upper back",
+      "lats": "Lats",
+      "lower_back": "Lower back",
+      "core": "Core",
+      "obliques": "Obliques",
+      "glutes": "Glutes",
+      "quads": "Quads",
+      "hamstrings": "Hamstrings",
+      "calves": "Calves",
+      "grip": "Grip",
+      "full_body": "Full body"
+    },
+    "equipment": {
+      "none": "No equipment",
+      "wall": "Wall",
+      "bench": "Bench",
+      "bench_or_chair": "Bench or chair",
+      "bench_or_table": "Bench or table",
+      "box_or_step": "Box or step",
+      "chair_or_box": "Chair or box",
+      "dumbbell": "Dumbbell",
+      "barbell": "Barbell",
+      "rack": "Rack",
+      "squat_rack": "Squat rack",
+      "sturdy_table_or_bar": "Sturdy table or bar"
+    }
+  }
+}
