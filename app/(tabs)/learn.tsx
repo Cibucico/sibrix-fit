@@ -7,11 +7,13 @@ import { AppText } from '../../src/components/AppText';
 import { PressableScale } from '../../src/components/PressableScale';
 import { Screen } from '../../src/components/Screen';
 import { useLessons } from '../../src/db/queries';
+import { useLessonProgress } from '../../src/features/progress/hooks';
 import { colors, radius, space } from '../../src/theme/tokens';
 
 export default function LearnScreen() {
   const { t } = useTranslation();
   const { data: lessons = [] } = useLessons();
+  const { data: progress } = useLessonProgress();
   return (
     <Screen>
       <AppText variant="title" accessibilityRole="header">
@@ -38,10 +40,19 @@ export default function LearnScreen() {
               {lesson.summary}
             </AppText>
             <AppText variant="caption" tone="accent">
-              {t('learn.duration', { minutes: Math.round(lesson.duration_sec / 60) })}
+              {progress?.byLesson.get(lesson.id)
+                ? t('learn.completed', {
+                    score: progress.byLesson.get(lesson.id)!.data.best_score,
+                    total: progress.byLesson.get(lesson.id)!.data.questions,
+                  })
+                : t('learn.duration', { minutes: Math.round(lesson.duration_sec / 60) })}
             </AppText>
           </View>
-          <Ionicons name="chevron-forward" size={20} color={colors.textSubtle} />
+          <Ionicons
+            name={progress?.byLesson.has(lesson.id) ? 'checkmark-circle' : 'chevron-forward'}
+            size={22}
+            color={progress?.byLesson.has(lesson.id) ? colors.accent : colors.textSubtle}
+          />
         </PressableScale>
       ))}
     </Screen>

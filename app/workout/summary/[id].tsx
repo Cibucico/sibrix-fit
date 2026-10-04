@@ -28,7 +28,9 @@ export default function SummaryScreen() {
     exercises: data.exercises as Map<string, EngineExercise>,
   });
   const firstTime = data.allSets.every((s) => s.workout_log_id === id);
+  const unlocks = data.changes.filter((c) => c.reason_key === 'skillUnlocked');
   const reasons = data.changes
+    .filter((c) => c.reason_key !== 'skillUnlocked')
     .map((c) => reasonText(t, c.reason_key, c.reason_params))
     .filter((r): r is string => r !== null);
 
@@ -48,6 +50,20 @@ export default function SummaryScreen() {
         {t('summary.title')}
       </AppText>
       <AppText tone="muted">{t('summary.stats', { minutes, sets: doneSets })}</AppText>
+
+      {unlocks.map((u, i) => (
+        <Animated.View
+          key={i}
+          entering={ZoomIn.delay(300 + i * 150).springify().damping(10)}
+          style={styles.unlock}
+          accessibilityRole="alert"
+        >
+          <Ionicons name="lock-open" size={36} color={colors.onAccent} />
+          <AppText variant="heading" tone="onAccent" style={styles.flex}>
+            {reasonText(t, u.reason_key, u.reason_params)}
+          </AppText>
+        </Animated.View>
+      ))}
 
       <Animated.View entering={FadeInDown.delay(150)} style={styles.section}>
         <AppText variant="heading" accessibilityRole="header">
@@ -99,6 +115,14 @@ const styles = StyleSheet.create({
     marginTop: space.xl,
   },
   section: { gap: space.sm },
+  unlock: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    padding: space.lg,
+    borderRadius: 20,
+    backgroundColor: colors.accent,
+  },
   line: { flexDirection: 'row', gap: space.sm, alignItems: 'flex-start' },
   flex: { flex: 1 },
 });
