@@ -26,7 +26,9 @@ export async function askCoach(message: string): Promise<CoachReply> {
     if (status === 429) throw new CoachError('dailyLimit');
     if (status === 503) throw new CoachError('busy');
     if (status === 500 || status === 404) throw new CoachError('notConfigured');
-    throw new CoachError(status ? 'error' : 'offline');
+    // No status: the request never got an answer. Real offline is detected by the
+    // screen from the sync status, so treat this as a (retryable) error.
+    throw new CoachError('error');
   }
   const parsed = ReplySchema.safeParse(data);
   if (!parsed.success) throw new CoachError('error');
