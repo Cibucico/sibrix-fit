@@ -364,6 +364,26 @@
     "next": "Next month",
     "great": "Great month. Keep showing up!"
   },
+  "coach": {
+    "title": "Your coach",
+    "open": "Ask your coach",
+    "openHint": "Questions about technique, your plan, or what to swap.",
+    "disclaimer": "General exercise guidance only, not medical advice. For pain, injury or health concerns, see a physiotherapist or doctor.",
+    "placeholder": "Ask about technique, your plan, swaps…",
+    "inputLabel": "Message to your coach",
+    "send": "Send",
+    "thinking": "Coach is typing…",
+    "you": "You",
+    "coach": "Coach",
+    "empty": "Ask anything about your training: how deep to squat, why your plan changed, what to do instead of burpees.",
+    "remaining_one": "{{count}} message left today",
+    "remaining_other": "{{count}} messages left today",
+    "needsOnline": "The coach needs an internet connection. Your workouts still work offline.",
+    "dailyLimit": "You've reached today's coach limit. It resets in 24 hours.",
+    "notConfigured": "The coach isn't switched on for this app yet.",
+    "busy": "The coach is busy right now. Please try again in a minute.",
+    "error": "Your message couldn't be sent. Please try again."
+  },
   "skills": {
     "title": "Skill tree",
     "subtitle": "Each move has three levels. Level 3 unlocks the next challenge.",

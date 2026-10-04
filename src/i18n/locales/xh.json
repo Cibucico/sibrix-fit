@@ -382,6 +382,26 @@
     "next": "",
     "great": ""
   },
+  "coach": {
+    "title": "",
+    "open": "",
+    "openHint": "",
+    "disclaimer": "",
+    "placeholder": "",
+    "inputLabel": "",
+    "send": "",
+    "thinking": "",
+    "you": "",
+    "coach": "",
+    "empty": "",
+    "remaining_one": "",
+    "remaining_other": "",
+    "needsOnline": "",
+    "dailyLimit": "",
+    "notConfigured": "",
+    "busy": "",
+    "error": ""
+  },
   "skills": {
     "title": "",
     "subtitle": "",

@@ -34,6 +34,12 @@ export default function TodayScreen() {
         </Card>
       ) : null}
 
+      <Card>
+        <AppText variant="heading">{t('coach.open')}</AppText>
+        <AppText tone="muted">{t('coach.openHint')}</AppText>
+        <Button variant="secondary" label={t('coach.open')} onPress={() => router.push('/coach')} />
+      </Card>
+
       {today ? (
         <>
           <Card>
