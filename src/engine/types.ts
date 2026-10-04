@@ -52,7 +52,8 @@ export type ReasonKey =
   | 'lowImpactSwap'
   | 'deloadScheduled'
   | 'deloadPerformance'
-  | 'painSwap';
+  | 'painSwap'
+  | 'manualSwap';
 
 export type PlanChange = {
   kind: ReasonKey;

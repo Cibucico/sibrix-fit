@@ -11,7 +11,11 @@ import { colors, radius, space } from '../../theme/tokens';
 import { PATTERN_ICON } from './patternIcon';
 
 /** One library result. Memoised: the list re-renders on every keystroke. */
-export const ExerciseRow = memo(function ExerciseRow({ exercise }: { exercise: Exercise }) {
+type RowExercise = Pick<Exercise, 'slug' | 'name' | 'pattern' | 'level'> & {
+  muscle_groups: readonly Exercise['muscle_groups'][number][];
+};
+
+export const ExerciseRow = memo(function ExerciseRow({ exercise }: { exercise: RowExercise }) {
   const { t } = useTranslation();
   const muscles = exercise.muscle_groups.map((m) => t(`filters.muscle.${m}`)).join(' · ');
   return (

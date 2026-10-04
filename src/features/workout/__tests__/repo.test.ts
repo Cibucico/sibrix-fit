@@ -87,6 +87,25 @@ it('without consent the check-in adjusts the session but is not stored', async (
   expect((await changesForWorkout(db, started!.workoutId)).length).toBeGreaterThan(0);
 });
 
+it('a low day is neither progress nor a miss for the trimmed exercises', async () => {
+  const started = await startWorkout(db, {
+    readiness: { sleep: 1, soreness: 2, energy: 2 }, storeReadiness: true, equipment: [...HOME], newId, now,
+  });
+  const knee = content.exercises.find((e) => e.slug === 'knee-push-up')!;
+  // Top of the range on both (trimmed) sets: would normally earn push-ups.
+  for (const i of [1, 2]) {
+    await logSet(db, newId(), {
+      workout_log_id: started!.workoutId, exercise_id: knee.id, set_index: i, reps: 12, seconds: null,
+      load_kg: null, rpe: 7, completed: true, pain_flag: false,
+    });
+  }
+  const changes = await finishWorkout(db, started!.workoutId, newId, new Date('2026-10-03T08:30:00.000Z'));
+  expect(changes.map((c) => c.reasonKey)).not.toContain('harderVariation');
+  expect(await listRecords(db, 'user_exercise_state')).toEqual([]);
+  // The programme still moves on to the next day.
+  expect(await getRecord(db, 'user_programmes', ENROL)).toMatchObject({ next_day_index: 2 });
+});
+
 it('no enrolment: nothing to start', async () => {
   await saveRecord(db, 'user_programmes', ENROL, {
     programme_id: content.programmes[0]!.id, started_on: '2026-10-03', current_week: 1, next_day_index: 1, status: 'paused',

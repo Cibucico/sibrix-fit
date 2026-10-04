@@ -8,6 +8,7 @@ import {
   findHighlights,
   planFinishWrites,
   planToday,
+  playerPosition,
   toPlanned,
 } from '../logic';
 
@@ -90,6 +91,17 @@ describe('planFinishWrites', () => {
     });
     expect(r.writes.map((w) => w.table)).toEqual(['workout_logs']);
   });
+  it('an exercise stopped with "This hurts" is neither progressed nor counted as a miss', () => {
+    const goblet = bySlug('goblet-squat');
+    const plan = toPlanned([{ slotExerciseId: goblet.id, exercise: goblet, sets: 3, target: goblet.target, loadKg: 20 }]);
+    const sets = [set(W1, 'goblet-squat', 1, 12, 20), { ...set(W1, 'goblet-squat', 2, 3, 20), completed: false, pain_flag: true }];
+    const r = planFinishWrites({
+      workout: { id: W1, data: log({ plan }) }, sets, sessionChanges: [], states: new Map(), exercises,
+      enrolment: null, programme: null, now: new Date(), newId,
+    });
+    expect(r.writes.map((w) => w.table)).toEqual(['workout_logs']);
+  });
+
   it('does not progress a slot when a different move was swapped in for the day', () => {
     const jj = bySlug('jumping-jack');
     const bridge = bySlug('glute-bridge');
@@ -99,6 +111,29 @@ describe('planFinishWrites', () => {
       sessionChanges: [], states: new Map(), exercises, enrolment: null, programme: null, now: new Date(), newId,
     });
     expect(r.writes.map((w) => w.table)).toEqual(['workout_logs']);
+  });
+});
+
+describe('playerPosition', () => {
+  const a = bySlug('bodyweight-squat');
+  const b = bySlug('knee-push-up');
+  const plan = toPlanned([
+    { slotExerciseId: a.id, exercise: a, sets: 2, target: a.target, loadKg: null },
+    { slotExerciseId: b.id, exercise: b, sets: 2, target: b.target, loadKg: null },
+  ]);
+  it('starts at the first set of the first exercise', () => {
+    expect(playerPosition(plan, [])).toEqual({ itemIndex: 0, setNumber: 1 });
+  });
+  it('resumes after the last logged set', () => {
+    expect(playerPosition(plan, [set(W1, 'bodyweight-squat', 1, 12)])).toEqual({ itemIndex: 0, setNumber: 2 });
+    expect(playerPosition(plan, [set(W1, 'bodyweight-squat', 1, 12), set(W1, 'bodyweight-squat', 2, 12)])).toEqual({ itemIndex: 1, setNumber: 1 });
+  });
+  it('an exercise stopped for pain counts as finished', () => {
+    expect(playerPosition(plan, [{ ...set(W1, 'bodyweight-squat', 1, 0), pain_flag: true, completed: false }])).toEqual({ itemIndex: 1, setNumber: 1 });
+  });
+  it('null when everything is done', () => {
+    const all = [1, 2].flatMap((i) => [set(W1, 'bodyweight-squat', i, 12), set(W1, 'knee-push-up', i, 10)]);
+    expect(playerPosition(plan, all)).toBeNull();
   });
 });
 

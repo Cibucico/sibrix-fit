@@ -44,6 +44,8 @@ export default function RootLayout() {
               <Stack.Screen name="onboarding" options={{ gestureEnabled: false, animation: 'fade' }} />
               <Stack.Screen name="exercise/[slug]" options={{ headerShown: true }} />
               <Stack.Screen name="lesson/[slug]" options={{ headerShown: true }} />
+              <Stack.Screen name="workout/[id]" options={{ gestureEnabled: false }} />
+              <Stack.Screen name="workout/summary/[id]" options={{ gestureEnabled: false, animation: 'fade' }} />
             </Stack>
           </SyncProvider>
         </DbProvider>

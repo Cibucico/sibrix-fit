@@ -151,6 +151,11 @@ export function planFinishWrites(input: {
   exercises: ReadonlyMap<string, EngineExercise>;
   enrolment: { id: string; data: UserProgramme } | null;
   programme: Programme | null;
+  /**
+   * Exercises trimmed for the day (low readiness or deload), or 'all' on a
+   * deload. A reduced session is neither progress nor a miss.
+   */
+  reducedVolume?: ReadonlySet<string> | 'all';
   now: Date;
   newId: () => string;
 }): { writes: RecordWrite[]; changes: PlanChange[] } {
@@ -175,12 +180,14 @@ export function planFinishWrites(input: {
     const exercise = input.exercises.get(item.exercise_id);
     const existing = input.states.get(item.slot_exercise_id);
     if (!exercise) continue;
-    const sets = input.sets
+    const logged = input.sets
       .filter((s) => s.exercise_id === item.exercise_id)
-      .sort((a, b) => a.set_index - b.set_index)
-      .map(toSetResult);
-    // A pain swap or skipped exercise: no data to progress on.
-    if (sets.length === 0) continue;
+      .sort((a, b) => a.set_index - b.set_index);
+    // Skipped, stopped because it hurt, or trimmed for the day: never progress it or count it as a miss.
+    if (logged.length === 0 || logged.some((s) => s.pain_flag)) continue;
+    const reduced = input.reducedVolume;
+    if (reduced === 'all' || reduced?.has(item.exercise_id)) continue;
+    const sets = logged.map(toSetResult);
     const state = existing ? toEngineState(existing.data) : initialState(item.slot_exercise_id);
     // A low-readiness swap trained a different move than the slot's variation: don't progress it.
     if (state.currentExerciseId !== exercise.id) continue;
@@ -223,6 +230,24 @@ export function planFinishWrites(input: {
   return { writes, changes };
 }
 
+/** Which exercises a workout's recorded changes trimmed (see planFinishWrites). */
+export function reducedVolumeFrom(
+  changes: readonly { reason_key: string; exercise_id: string | null; change: Record<string, unknown> }[],
+): ReadonlySet<string> | 'all' {
+  if (changes.some((c) => c.reason_key === 'deloadScheduled' || c.reason_key === 'deloadPerformance')) {
+    return 'all';
+  }
+  const ids = new Set<string>();
+  for (const c of changes) {
+    if (c.reason_key !== 'lowReadiness' || !c.exercise_id) continue;
+    // If the trimmed move was also swapped for a gentler one, the workout trained the swap.
+    const swapped = changes.find((s) => s.reason_key === 'lowImpactSwap' && s.exercise_id === c.exercise_id);
+    const id = swapped?.change.to ?? c.exercise_id;
+    if (typeof id === 'string') ids.add(id);
+  }
+  return ids;
+}
+
 // ---------- session summary ----------
 
 export type Highlight =
@@ -262,6 +287,23 @@ export function findHighlights(input: {
     }
   }
   return out;
+}
+
+/**
+ * Where the player is: the first exercise with sets still to do. An exercise
+ * stopped with "This hurts" is finished. null = every exercise is done.
+ */
+export function playerPosition(
+  plan: readonly PlannedItem[],
+  sets: readonly SetLog[],
+): { itemIndex: number; setNumber: number } | null {
+  for (let i = 0; i < plan.length; i++) {
+    const item = plan[i]!;
+    const mine = sets.filter((s) => s.exercise_id === item.exercise_id);
+    if (mine.some((s) => s.pain_flag)) continue;
+    if (mine.length < item.sets) return { itemIndex: i, setNumber: mine.length + 1 };
+  }
+  return null;
 }
 
 /** The value the logging controls start at for a set. */

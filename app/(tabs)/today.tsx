@@ -5,18 +5,15 @@ import { AppText } from '../../src/components/AppText';
 import { Button } from '../../src/components/Button';
 import { Card } from '../../src/components/Card';
 import { Screen } from '../../src/components/Screen';
-import { useProgramme, useProgrammeWorkout } from '../../src/db/queries';
 import { ExerciseRow } from '../../src/features/library/ExerciseRow';
 import { useActiveProgramme } from '../../src/features/profile/hooks';
+import { useInProgressWorkout, useTodayPlan } from '../../src/features/workout/hooks';
 
 export default function TodayScreen() {
   const { t } = useTranslation();
   const { data: enrolment } = useActiveProgramme();
-  const programmeId = enrolment?.data.programme_id;
-  const week = enrolment?.data.current_week ?? 1;
-  const { data: programme } = useProgramme(programmeId);
-  // Phase 1 previews day 1 of the current week; Phase 2 tracks the next session.
-  const { data: workout } = useProgrammeWorkout(programmeId, week, 1);
+  const { data: today } = useTodayPlan();
+  const { data: inProgress } = useInProgressWorkout();
 
   return (
     <Screen>
@@ -27,35 +24,43 @@ export default function TodayScreen() {
         {t('today.greeting')}
       </AppText>
 
-      {programme && workout ? (
+      {inProgress ? (
+        <Card>
+          <AppText variant="heading">{t('today.inProgress')}</AppText>
+          <Button
+            label={t('today.resume')}
+            onPress={() => router.push({ pathname: '/workout/[id]', params: { id: inProgress.id } })}
+          />
+        </Card>
+      ) : null}
+
+      {today ? (
         <>
           <Card>
             <AppText variant="caption" tone="accent">
               {t('today.nextWorkout')}
             </AppText>
-            <AppText variant="heading">{workout.workout.name}</AppText>
+            <AppText variant="heading">{today.day.name}</AppText>
             <AppText tone="muted">
-              {programme.name} · {t('today.weekDay', { week, day: workout.workout.day_index })} ·{' '}
-              {t('today.exerciseCount', { count: workout.items.length })}
+              {today.programme.name} · {t('today.weekDay', { week: today.day.week, day: today.day.day_index })} ·{' '}
+              {t('today.exerciseCount', { count: today.items.length })}
             </AppText>
-            <AppText variant="caption" tone="muted">
-              {t('today.playerComingSoon')}
-            </AppText>
+            {inProgress ? null : (
+              <Button label={t('today.start')} onPress={() => router.push('/workout/checkin')} />
+            )}
           </Card>
-          {workout.items.map(({ item, exercise }) => (
-            <ExerciseRow key={item.id} exercise={exercise} />
+          {today.items.map((item) => (
+            <ExerciseRow key={item.slotExerciseId} exercise={item.exercise} />
           ))}
         </>
       ) : (
         <Card>
-          <AppText variant="heading">{t('today.noProgramme')}</AppText>
+          <AppText variant="heading">
+            {enrolment === null ? t('today.noProgramme') : t('today.programmeDone')}
+          </AppText>
           {/* Also the way back in for people who declined consent during onboarding. */}
           <Button label={t('today.finishSetup')} onPress={() => router.push('/onboarding')} />
-          <Button
-            variant="secondary"
-            label={t('today.browseLibrary')}
-            onPress={() => router.navigate('/library')}
-          />
+          <Button variant="secondary" label={t('today.browseLibrary')} onPress={() => router.navigate('/library')} />
         </Card>
       )}
     </Screen>
