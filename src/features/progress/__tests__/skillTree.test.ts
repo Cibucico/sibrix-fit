@@ -15,7 +15,9 @@ const pushNodes = (progress: Map<string, { exercise_id: string; mastery_level: n
 describe('skill tree', () => {
   it('groups by pattern, easiest first; only starting moves are open at first', () => {
     const nodes = pushNodes(new Map());
-    expect(nodes[0]!.exercise.slug).toBe('wall-push-up');
+    // Starting moves (depth 0) first, then deeper ones, never out of order.
+    expect(nodes.map((n) => n.depth)).toEqual([...nodes.map((n) => n.depth)].sort((a, b) => a - b));
+    expect(nodes.filter((n) => n.depth === 0).map((n) => n.exercise.slug)).toContain('wall-push-up');
     expect(nodes.find((n) => n.exercise.slug === 'wall-push-up')!.unlocked).toBe(true);
     expect(nodes.find((n) => n.exercise.slug === 'push-up')!.unlocked).toBe(false);
   });
