@@ -180,7 +180,35 @@ do $$ begin
 end $$;
 rollback;
 
-\echo '11. deleting a user removes all of their data'
+\echo '11. phase 2-3 tables: own rows only (lesson progress, skills, workouts)'
+begin;
+do $$ begin perform tests.as_user('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'); end $$;
+insert into public.lesson_progress (id, user_id, lesson_id, best_score, questions, completed_at)
+select 'a0000000-0000-4000-8000-000000000020', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', id, 2, 3, now()
+from public.lessons order by position limit 1;
+insert into public.user_skill_progress (id, user_id, exercise_id, mastery_level)
+select 'a0000000-0000-4000-8000-000000000021', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', id, 3
+from public.exercises where slug = 'push-up';
+insert into public.workout_logs (id, user_id, started_at, status, plan)
+values ('a0000000-0000-4000-8000-000000000022', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', now(), 'completed', '[]');
+do $$ begin
+  begin
+    insert into public.lesson_progress (id, user_id, lesson_id, best_score, questions, completed_at)
+    select gen_random_uuid(), 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', id, 4, 3, now()
+    from public.lessons order by position offset 1 limit 1;
+    raise exception 'FAIL: a score above the question count was accepted';
+  exception when check_violation then null;
+  end;
+end $$;
+do $$ begin perform tests.as_user('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'); end $$;
+do $$ begin
+  assert (select count(*) from public.lesson_progress) = 0, 'B sees A lesson progress';
+  assert (select count(*) from public.user_skill_progress) = 0, 'B sees A skills';
+  assert (select count(*) from public.workout_logs) = 0, 'B sees A workouts';
+end $$;
+rollback;
+
+\echo '12. deleting a user removes all of their data'
 delete from auth.users where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 do $$ begin
   assert (select count(*) from public.profiles where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') = 0, 'profile left behind';
