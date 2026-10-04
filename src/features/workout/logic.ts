@@ -16,12 +16,20 @@ import {
   type SetResult,
   shouldDeload,
 } from '../../engine';
-import type { Equipment, Programme, ProgrammeWorkoutExercise, Target } from '../../lib/schemas/content';
+import { type MasteryLevel, updateMastery } from '../../engine/mastery';
+import type {
+  Equipment,
+  ExerciseVariation,
+  Programme,
+  ProgrammeWorkoutExercise,
+  Target,
+} from '../../lib/schemas/content';
 import type {
   PlannedItem,
   SetLog,
   UserExerciseState,
   UserProgramme,
+  UserSkillProgress,
   WorkoutLog,
 } from '../../lib/schemas/user';
 
@@ -156,6 +164,12 @@ export function planFinishWrites(input: {
    * deload. A reduced session is neither progress nor a miss.
    */
   reducedVolume?: ReadonlySet<string> | 'all';
+  /** Skill-tree state; omit to skip mastery tracking. */
+  skills?: {
+    progress: ReadonlyMap<string, { id: string; data: UserSkillProgress }>;
+    /** Each move's harder edge (with its unlock target), keyed by the easier move. */
+    harderEdges: ReadonlyMap<string, ExerciseVariation>;
+  };
   now: Date;
   newId: () => string;
 }): { writes: RecordWrite[]; changes: PlanChange[] } {
@@ -164,6 +178,8 @@ export function planFinishWrites(input: {
   const plan = workout.data.plan ?? [];
   const writes: RecordWrite[] = [];
   const changes: PlanChange[] = [...input.sessionChanges];
+  // Records written in this batch too, so a move is never given two progress rows.
+  const skillRows = new Map(input.skills?.progress ?? []);
 
   writes.push({
     table: 'workout_logs',
@@ -186,8 +202,47 @@ export function planFinishWrites(input: {
     // Skipped, stopped because it hurt, or trimmed for the day: never progress it or count it as a miss.
     if (logged.length === 0 || logged.some((s) => s.pain_flag)) continue;
     const reduced = input.reducedVolume;
-    if (reduced === 'all' || reduced?.has(item.exercise_id)) continue;
+    const trimmed = reduced === 'all' || !!reduced?.has(item.exercise_id);
     const sets = logged.map(toSetResult);
+
+    // Skill tree: any honest session earns mastery; a trimmed one can't unlock the next move.
+    if (input.skills) {
+      const skill = skillRows.get(exercise.id);
+      const edge = input.skills.harderEdges.get(exercise.id) ?? null;
+      const current = (skill?.data.mastery_level ?? 0) as MasteryLevel;
+      const m = updateMastery({ current, sets, target: item.target, unlock: trimmed ? null : edge?.unlock_target ?? null });
+      const level = trimmed ? (Math.max(current, Math.min(m.level, 2)) as MasteryLevel) : m.level;
+      if (level !== current || !skill) {
+        const row = {
+          id: skill?.id ?? newId(),
+          data: {
+            exercise_id: exercise.id,
+            mastery_level: level,
+            unlocked_at: skill?.data.unlocked_at ?? at,
+            mastered_at: level === 3 ? (skill?.data.mastered_at ?? at) : (skill?.data.mastered_at ?? null),
+          },
+        };
+        skillRows.set(exercise.id, row);
+        writes.push({ table: 'user_skill_progress', ...row });
+      }
+      if (m.unlocked && edge && !trimmed) {
+        const next = input.exercises.get(edge.to_exercise_id);
+        if (!skillRows.has(edge.to_exercise_id)) {
+          const row = { id: newId(), data: { exercise_id: edge.to_exercise_id, mastery_level: 0, unlocked_at: at, mastered_at: null } };
+          skillRows.set(edge.to_exercise_id, row);
+          writes.push({ table: 'user_skill_progress', ...row });
+        }
+        changes.push({
+          kind: 'skillUnlocked',
+          exerciseId: exercise.id,
+          change: { from: exercise.id, to: edge.to_exercise_id },
+          reasonKey: 'skillUnlocked',
+          reasonParams: { exercise: exercise.name, next: next?.name ?? '' },
+        });
+      }
+    }
+
+    if (trimmed) continue;
     const state = existing ? toEngineState(existing.data) : initialState(item.slot_exercise_id);
     // A low-readiness swap trained a different move than the slot's variation: don't progress it.
     if (state.currentExerciseId !== exercise.id) continue;

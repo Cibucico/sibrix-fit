@@ -53,7 +53,8 @@ export type ReasonKey =
   | 'deloadScheduled'
   | 'deloadPerformance'
   | 'painSwap'
-  | 'manualSwap';
+  | 'manualSwap'
+  | 'skillUnlocked';
 
 export type PlanChange = {
   kind: ReasonKey;

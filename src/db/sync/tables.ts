@@ -1,9 +1,13 @@
 import type { z } from 'zod';
 
 import {
+  BodyStatSchema,
+  CoachMessageSchema,
   ConsentSchema,
   HealthScreenSchema,
+  LessonProgressSchema,
   PlanChangeRecordSchema,
+  UserSkillProgressSchema,
   ProfileSchema,
   ReadinessCheckinSchema,
   SetLogSchema,
@@ -39,6 +43,11 @@ export const SYNC_TABLES = {
   set_logs: { schema: SetLogSchema, appendOnly: false },
   user_exercise_state: { schema: UserExerciseStateSchema, appendOnly: false },
   plan_changes: { schema: PlanChangeRecordSchema, appendOnly: false },
+  user_skill_progress: { schema: UserSkillProgressSchema, appendOnly: false },
+  lesson_progress: { schema: LessonProgressSchema, appendOnly: false },
+  body_stats: { schema: BodyStatSchema, appendOnly: false },
+  // Pull-only: the coach Edge Function writes both sides of the conversation.
+  coach_messages: { schema: CoachMessageSchema, appendOnly: true },
 } as const satisfies Record<string, SyncTableConfig>;
 
 export type SyncTable = keyof typeof SYNC_TABLES;

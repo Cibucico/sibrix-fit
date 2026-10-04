@@ -142,3 +142,36 @@ export const PlanChangeRecordSchema = z.object({
   created_at: timestamp,
 });
 export type PlanChangeRecord = z.infer<typeof PlanChangeRecordSchema>;
+
+// ---- Phase 3: skills, lessons, body stats, coach ----
+
+export const UserSkillProgressSchema = z.object({
+  exercise_id: uuid,
+  mastery_level: z.number().int().min(0).max(3),
+  unlocked_at: timestamp.nullable(),
+  mastered_at: timestamp.nullable(),
+});
+export type UserSkillProgress = z.infer<typeof UserSkillProgressSchema>;
+
+export const LessonProgressSchema = z.object({
+  lesson_id: uuid,
+  best_score: z.number().int().nonnegative(),
+  questions: z.number().int().positive(),
+  completed_at: timestamp,
+});
+export type LessonProgress = z.infer<typeof LessonProgressSchema>;
+
+export const BodyStatSchema = z.object({
+  measured_on: z.iso.date(),
+  weight_kg: z.number().min(20).max(400).nullable(),
+  notes: z.string().max(500).nullable(),
+});
+export type BodyStat = z.infer<typeof BodyStatSchema>;
+
+/** Written only by the coach Edge Function; the app pulls them. */
+export const CoachMessageSchema = z.object({
+  role: z.enum(['user', 'assistant']),
+  content: z.string().min(1),
+  created_at: timestamp,
+});
+export type CoachMessage = z.infer<typeof CoachMessageSchema>;

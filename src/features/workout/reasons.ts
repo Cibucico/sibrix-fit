@@ -5,6 +5,7 @@ import type { ReasonKey } from '../../engine';
 const REASON_KEYS: readonly ReasonKey[] = [
   'loadUp', 'loadDown', 'hold', 'harderVariation', 'easierVariation', 'holdLonger', 'extraSet',
   'lowReadiness', 'lowImpactSwap', 'deloadScheduled', 'deloadPerformance', 'painSwap', 'manualSwap',
+  'skillUnlocked',
 ];
 
 export function isReasonKey(key: string): key is ReasonKey {

@@ -172,7 +172,8 @@
       "deloadScheduled": "Week {{week}} is a lighter week: fewer sets and lighter weights so your body can catch up.",
       "deloadPerformance": "Your strength dipped on {{lifts}}, so this session is lighter to help you recover.",
       "painSwap": "{{exercise}} hurt, so we swapped in {{next}}.",
-      "manualSwap": "You swapped {{exercise}} for {{next}} today."
+      "manualSwap": "You swapped {{exercise}} for {{next}} today.",
+      "skillUnlocked": "You mastered {{exercise}} and unlocked {{next}}!"
     }
   },
   "checkin": {

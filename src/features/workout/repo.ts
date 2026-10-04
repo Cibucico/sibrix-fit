@@ -1,4 +1,4 @@
-import { getProgramme, getProgrammeWorkout, listExercises } from '../../db/content';
+import { getProgramme, getProgrammeWorkout, listExercises, listHarderEdges } from '../../db/content';
 import { getRecord, listRecords, saveRecord, saveRecords } from '../../db/records';
 import type { Db } from '../../db/types';
 import type { EngineExercise, PlanChange, ReadinessInput } from '../../engine';
@@ -163,6 +163,10 @@ export async function finishWorkout(db: Db, workoutId: string, newId: () => stri
     sets,
     sessionChanges: [],
     reducedVolume: reducedVolumeFrom((await changesForWorkout(db, workoutId)).map((c) => c.data)),
+    skills: {
+      progress: new Map((await listRecords(db, 'user_skill_progress')).map((r) => [r.data.exercise_id, r])),
+      harderEdges: await listHarderEdges(db),
+    },
     states: await stateRecords(db),
     exercises: (await exerciseMap(db)) as Map<string, EngineExercise>,
     enrolment: enrolment && workout.user_programme_id ? { id: workout.user_programme_id, data: enrolment } : null,

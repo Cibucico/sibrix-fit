@@ -128,6 +128,17 @@ export async function listVariationsFrom(db: Db, exerciseId: string): Promise<Ex
   );
 }
 
+/** Every "harder" skill-tree edge, keyed by the easier exercise (one per move). */
+export async function listHarderEdges(db: Db): Promise<Map<string, ExerciseVariation>> {
+  const edges = parseRows(
+    await db.all("select data from exercise_variations where kind = 'harder' order by id"),
+    ExerciseVariationSchema,
+  );
+  const out = new Map<string, ExerciseVariation>();
+  for (const e of edges) if (!out.has(e.from_exercise_id)) out.set(e.from_exercise_id, e);
+  return out;
+}
+
 export async function listProgrammes(db: Db): Promise<Programme[]> {
   return parseRows(await db.all('select data from programmes order by slug'), ProgrammeSchema);
 }

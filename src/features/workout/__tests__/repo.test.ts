@@ -58,14 +58,18 @@ it('runs a whole workout offline: check-in, start, log, finish, progress, next d
   expect(await setLogsFor(db, workoutId)).toHaveLength(3);
 
   const changes = await finishWorkout(db, workoutId, newId, new Date('2026-10-03T08:30:00.000Z'));
-  expect(changes.map((c) => c.reasonKey)).toEqual(['harderVariation']);
+  expect(changes.map((c) => c.reasonKey)).toEqual(['skillUnlocked', 'harderVariation']);
+  const pushUp = content.exercises.find((e) => e.slug === 'push-up')!;
+  const skills = new Map((await listRecords(db, 'user_skill_progress')).map((r) => [r.data.exercise_id, r.data]));
+  expect(skills.get(knee.id)).toMatchObject({ mastery_level: 3 });
+  expect(skills.get(pushUp.id)).toMatchObject({ mastery_level: 0, unlocked_at: '2026-10-03T08:30:00.000Z' });
 
   const log = await getRecord(db, 'workout_logs', workoutId);
   expect(log).toMatchObject({ status: 'completed', duration_sec: 1800 });
   const states = await listRecords(db, 'user_exercise_state');
   expect(states).toHaveLength(1);
   expect(states[0]!.data.current_exercise_id).toBe(content.exercises.find((e) => e.slug === 'push-up')!.id);
-  expect((await changesForWorkout(db, workoutId)).map((c) => c.data.reason_key)).toEqual(['harderVariation']);
+  expect((await changesForWorkout(db, workoutId)).map((c) => c.data.reason_key)).toEqual(['skillUnlocked', 'harderVariation']);
   expect(await getRecord(db, 'user_programmes', ENROL)).toMatchObject({ next_day_index: 2 });
   expect(await inProgressWorkout(db)).toBeNull();
   // Everything is queued for sync, nothing needed the network.
@@ -101,7 +105,11 @@ it('a low day is neither progress nor a miss for the trimmed exercises', async (
   }
   const changes = await finishWorkout(db, started!.workoutId, newId, new Date('2026-10-03T08:30:00.000Z'));
   expect(changes.map((c) => c.reasonKey)).not.toContain('harderVariation');
+  expect(changes.map((c) => c.reasonKey)).not.toContain('skillUnlocked');
   expect(await listRecords(db, 'user_exercise_state')).toEqual([]);
+  // Mastery credit is still earned (completed, solid) but capped below "unlock".
+  const skill = (await listRecords(db, 'user_skill_progress')).find((r) => r.data.exercise_id === knee.id);
+  expect(skill?.data.mastery_level).toBe(2);
   // The programme still moves on to the next day.
   expect(await getRecord(db, 'user_programmes', ENROL)).toMatchObject({ next_day_index: 2 });
 });
