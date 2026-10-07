@@ -1,0 +1,24 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "cxxNamespace": ["sibrixpose"],
+  "ios": {
+    "iosModuleName": "SibrixPose"
+  },
+  "android": {
+    "androidNamespace": ["sibrixpose"],
+    "androidCxxLibName": "SibrixPose"
+  },
+  "autolinking": {
+    "SibrixPose": {
+      "ios": {
+        "language": "swift",
+        "implementationClassName": "HybridSibrixPose"
+      },
+      "android": {
+        "language": "kotlin",
+        "implementationClassName": "HybridSibrixPose"
+      }
+    }
+  },
+  "ignorePaths": ["**/node_modules"]
+}

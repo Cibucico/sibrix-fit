@@ -1,0 +1,15 @@
+{
+  "name": "react-native-sibrix-pose",
+  "version": "0.1.0",
+  "private": true,
+  "description": "On-device MediaPipe pose landmarks for VisionCamera frames. Returns numbers only; frames never leave the device.",
+  "main": "src/index.ts",
+  "react-native": "src/index.ts",
+  "source": "src/index.ts",
+  "files": ["src", "android", "ios", "nitrogen", "*.podspec", "nitro.json", "app.plugin.js"],
+  "peerDependencies": {
+    "react-native": "*",
+    "react-native-nitro-modules": "*",
+    "react-native-vision-camera": "*"
+  }
+}
