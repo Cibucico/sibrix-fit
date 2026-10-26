@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
@@ -11,15 +11,99 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { AppText } from '../../components/AppText';
-import type { Pattern } from '../../lib/schemas/content';
-import { colors, radius, space } from '../../theme/tokens';
+import { PressableScale } from '../../components/PressableScale';
+import { DEMO_GENDERS, STUDIO } from '../../demo/characters';
+import { ExerciseDemo } from '../../demo/ExerciseDemo';
+import { demoFor } from '../../demo/moves';
+import type { Fault } from '../../demo/rig';
+import type { MuscleGroup, Pattern } from '../../lib/schemas/content';
+import { colors, radius, space, touch } from '../../theme/tokens';
+import { figureFocus } from '../muscles/mapping';
+import { useDemoGender } from '../settings/hooks';
+import { ExerciseVideo } from './ExerciseVideo';
 import { PATTERN_ICON } from './patternIcon';
 
+type Props = {
+  slug: string;
+  name: string;
+  pattern: Pattern;
+  muscles: readonly MuscleGroup[];
+  /** A licensed clip, when one exists for this exercise. */
+  videoUrl?: string | null;
+  height?: number;
+  /** Show the female / male coach switch and the glow legend under the stage. */
+  showControls?: boolean;
+  /** Act out a common mistake (good form shows as a green ghost). */
+  fault?: Fault | null;
+};
+
 /**
- * Exercise video area. Real clips are not filmed yet, so this loops a gentle
- * pulse on the movement's icon (and stays still if the user prefers reduced motion).
+ * How an exercise is shown: a real clip when we have one, otherwise the
+ * animated studio coach (vectors, so it works offline and costs no data),
+ * otherwise a placeholder.
  */
-export function ExerciseMedia({ pattern, height = 200 }: { pattern: Pattern; height?: number }) {
+export function ExerciseMedia({ slug, name, pattern, muscles, videoUrl, height = 240, showControls = false, fault = null }: Props) {
+  const { t } = useTranslation();
+  const coach = useDemoGender();
+  const move = demoFor(slug);
+  const focus = useMemo(() => figureFocus(muscles), [muscles]);
+
+  if (videoUrl && !fault) {
+    return <ExerciseVideo url={videoUrl} name={name} height={height} />;
+  }
+  if (!move) return <Placeholder pattern={pattern} height={height} />;
+
+  return (
+    <View style={styles.wrap}>
+      <View
+        style={[styles.stage, { height }, fault && styles.stageFault]}
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={t('demo.label', { name })}
+      >
+        <ExerciseDemo move={move} gender={coach.gender} focus={focus} fault={fault} />
+      </View>
+      {showControls ? (
+        <View style={styles.controls}>
+          <View style={styles.switch} accessibilityRole="radiogroup" accessibilityLabel={t('demo.coach')}>
+            {DEMO_GENDERS.map((g) => {
+              const selected = coach.gender === g;
+              return (
+                <PressableScale
+                  key={g}
+                  accessibilityRole="radio"
+                  accessibilityLabel={t(`demo.${g}`)}
+                  aria-checked={selected}
+                  haptic="select"
+                  onPress={() => coach.set(g)}
+                  style={[styles.option, selected && styles.optionOn]}
+                >
+                  <Ionicons name={g === 'female' ? 'woman' : 'man'} size={16} color={selected ? colors.onAccent : colors.text} />
+                  <AppText variant="caption" tone={selected ? 'onAccent' : 'default'}>
+                    {t(`demo.${g}`)}
+                  </AppText>
+                </PressableScale>
+              );
+            })}
+          </View>
+          <View style={styles.legend} importantForAccessibility="no-hide-descendants">
+            <View style={[styles.dot, { backgroundColor: STUDIO.muscleMain }]} />
+            <AppText variant="caption" tone="muted">
+              {t('muscles.level3')}
+            </AppText>
+            <View style={[styles.dot, { backgroundColor: STUDIO.muscleSupport }]} />
+            <AppText variant="caption" tone="muted">
+              {t('muscles.level2')}
+            </AppText>
+          </View>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/** No animation for this move yet: a gentle pulse on its pattern icon (still with reduced motion). */
+function Placeholder({ pattern, height }: { pattern: Pattern; height: number }) {
   const { t } = useTranslation();
   const reduced = useReducedMotion();
   const pulse = useSharedValue(1);
@@ -30,7 +114,7 @@ export function ExerciseMedia({ pattern, height = 200 }: { pattern: Pattern; hei
 
   return (
     <View
-      style={[styles.media, { height }]}
+      style={[styles.placeholder, { height }]}
       accessible
       accessibilityRole="image"
       accessibilityLabel={t('exercise.mediaPlaceholder')}
@@ -46,7 +130,39 @@ export function ExerciseMedia({ pattern, height = 200 }: { pattern: Pattern; hei
 }
 
 const styles = StyleSheet.create({
-  media: {
+  wrap: { gap: space.sm },
+  stage: {
+    borderRadius: radius.lg,
+    backgroundColor: STUDIO.stageEdge,
+    borderWidth: 1,
+    borderColor: colors.border,
+    overflow: 'hidden',
+  },
+  stageFault: { borderColor: STUDIO.flag },
+  controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: space.sm },
+  switch: {
+    flexDirection: 'row',
+    gap: space.xs,
+    padding: space.xxs,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  option: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+    minHeight: touch.minTarget,
+    minWidth: touch.minTarget,
+    paddingHorizontal: space.md,
+    borderRadius: radius.pill,
+    justifyContent: 'center',
+  },
+  optionOn: { backgroundColor: colors.accent },
+  legend: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  dot: { width: 10, height: 10, borderRadius: 5, marginLeft: space.xs },
+  placeholder: {
     borderRadius: radius.lg,
     backgroundColor: colors.accentSoft,
     alignItems: 'center',

@@ -320,7 +320,12 @@
     "mediaLowData": "",
     "openExercise": "",
     "notFound": "",
-    "cameraCoach": ""
+    "cameraCoach": "",
+    "mistakesHint": "",
+    "watchMistake": "",
+    "hideMistake": "",
+    "watch": "",
+    "hide": ""
   },
   "learn": {
     "title": "",
@@ -440,7 +445,11 @@
       "hipsDown": "",
       "stepIntoFrame": "",
       "niceRep": ""
-    }
+    },
+    "loading": "",
+    "cameraError": "",
+    "privacyWeb": "",
+    "retry": ""
   },
   "skills": {
     "title": "",
@@ -542,5 +551,28 @@
       "squat_rack": "",
       "sturdy_table_or_bar": ""
     }
+  },
+  "demo": {
+    "label": "",
+    "coach": "",
+    "female": "",
+    "male": "",
+    "playVideo": "",
+    "videoLabel": "",
+    "faultLegend": "",
+    "faultLegendFront": ""
+  },
+  "muscles": {
+    "title": "",
+    "front": "",
+    "back": "",
+    "level3": "",
+    "level2": "",
+    "level1": "",
+    "mapLabel": "",
+    "weekTitle": "",
+    "weekHint": "",
+    "weekEmpty": "",
+    "weekLabel": ""
   }
 }

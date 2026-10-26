@@ -1,26 +1,36 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, { FadeIn, FadeInDown, LinearTransition } from 'react-native-reanimated';
 
 import { AppText } from '../../src/components/AppText';
 import { Card } from '../../src/components/Card';
 import { PressableScale } from '../../src/components/PressableScale';
 import { Screen } from '../../src/components/Screen';
 import { useExercise, useExercisesByIds } from '../../src/db/queries';
-import { PATTERN_ICON } from '../../src/features/library/patternIcon';
+import { faultFor } from '../../src/demo/moves';
+import { ExerciseMedia } from '../../src/features/library/ExerciseMedia';
+import { exerciseHeat } from '../../src/features/muscles/mapping';
+import { MuscleMap } from '../../src/features/muscles/MuscleMap';
 import type { Exercise } from '../../src/lib/schemas/content';
-import { colors, radius, space } from '../../src/theme/tokens';
+import { colors, radius, space, touch } from '../../src/theme/tokens';
+
+/** Above this width the demo and body map sit in a column beside the text. */
+const WIDE = 960;
 
 export default function ExerciseScreen() {
   const { t } = useTranslation();
+  const { width } = useWindowDimensions();
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const { data: exercise, isPending } = useExercise(slug);
   const linkIds = [exercise?.easier_variation_id, exercise?.harder_variation_id].filter(
     (id): id is string => !!id,
   );
   const { data: links = [] } = useExercisesByIds(linkIds);
+  const [openMistake, setOpenMistake] = useState<number | null>(null);
+  const heat = useMemo(() => exerciseHeat(exercise?.muscle_groups ?? []), [exercise?.muscle_groups]);
 
   if (isPending) return <Screen>{null}</Screen>;
   if (!exercise) {
@@ -31,6 +41,7 @@ export default function ExerciseScreen() {
     );
   }
 
+  const wide = width >= WIDE;
   const easier = links.find((e) => e.id === exercise.easier_variation_id);
   const harder = links.find((e) => e.id === exercise.harder_variation_id);
   const target = exercise.target;
@@ -38,40 +49,56 @@ export default function ExerciseScreen() {
     target.type === 'reps'
       ? t('exercise.repsTarget', { sets: target.sets, low: target.rep_range[0], high: target.rep_range[1] })
       : t('exercise.timeTarget', { sets: target.sets, seconds: target.seconds });
+  const muscleNames = exercise.muscle_groups.map((m) => t(`filters.muscle.${m}`)).join(' · ');
+  const hasFaults = exercise.common_mistakes.some((_, i) => faultFor(exercise.slug, i));
 
-  return (
-    <Screen>
-      <View
-        style={styles.media}
-        accessible
-        accessibilityRole="image"
-        accessibilityLabel={t('exercise.mediaPlaceholder')}
-      >
-        <Ionicons name={PATTERN_ICON[exercise.pattern]} size={72} color={colors.accent} />
-        <AppText variant="caption" tone="muted">
-          {t('exercise.mediaPlaceholder')}
-        </AppText>
-      </View>
+  const media = (
+    <ExerciseMedia
+      slug={exercise.slug}
+      name={exercise.name}
+      pattern={exercise.pattern}
+      muscles={exercise.muscle_groups}
+      videoUrl={exercise.video_url}
+      height={wide ? 360 : 280}
+      showControls
+    />
+  );
 
+  const muscles = (
+    <Section title={t('muscles.title')}>
+      <Card>
+        <MuscleMap data={heat} label={t('muscles.mapLabel', { muscles: muscleNames })} scale={wide ? 0.7 : 0.62} />
+      </Card>
+    </Section>
+  );
+
+  const details = (
+    <>
       <Animated.View entering={FadeInDown.springify().damping(18)} style={styles.titleBlock}>
-        <AppText variant="caption" tone="accent">
-          {t(`filters.pattern.${exercise.pattern}`)} · {t(`filters.level.${exercise.level}`)}
-        </AppText>
-        <AppText variant="title" accessibilityRole="header">
+        <View style={styles.tags}>
+          <Tag text={t(`filters.pattern.${exercise.pattern}`)} />
+          <Tag text={t(`filters.level.${exercise.level}`)} />
+          {exercise.equipment.map((e) => (
+            <Tag key={e} text={t(`filters.equipment.${e}`)} muted />
+          ))}
+        </View>
+        <AppText variant="display" accessibilityRole="header">
           {exercise.name}
         </AppText>
-        <AppText variant="bodyStrong">
-          {targetText}
-          {exercise.per_side ? ` (${t('exercise.perSide')})` : ''}
-        </AppText>
-        <AppText tone="muted">{t('exercise.rest', { seconds: target.rest_sec })}</AppText>
+        <View style={styles.statRow}>
+          <Stat icon="repeat" text={`${targetText}${exercise.per_side ? ` (${t('exercise.perSide')})` : ''}`} />
+          <Stat icon="timer-outline" text={t('exercise.rest', { seconds: target.rest_sec })} />
+        </View>
       </Animated.View>
 
       {exercise.safety_note ? (
         <Card style={styles.safety}>
-          <AppText variant="label" tone="warning">
-            {t('exercise.safety')}
-          </AppText>
+          <View style={styles.row}>
+            <Ionicons name="warning" size={20} color={colors.warning} />
+            <AppText variant="label" tone="warning">
+              {t('exercise.safety')}
+            </AppText>
+          </View>
           <AppText>{exercise.safety_note}</AppText>
         </Card>
       ) : null}
@@ -95,37 +122,114 @@ export default function ExerciseScreen() {
         ))}
       </Section>
 
-      <Section title={t('exercise.mistakes')}>
-        {exercise.common_mistakes.map((m, i) => (
-          <Bullet key={i} icon="close-circle" color={colors.danger} text={m} />
-        ))}
+      <Section title={t('exercise.mistakes')} hint={hasFaults ? t('exercise.mistakesHint') : undefined}>
+        {exercise.common_mistakes.map((m, i) => {
+          const fault = faultFor(exercise.slug, i);
+          if (!fault) return <Bullet key={i} icon="close-circle" color={colors.danger} text={m} />;
+          const open = openMistake === i;
+          return (
+            <Animated.View key={i} layout={LinearTransition.duration(220)} style={[styles.mistake, open && styles.mistakeOpen]}>
+              <PressableScale
+                accessibilityRole="button"
+                accessibilityState={{ expanded: open }}
+                accessibilityLabel={m}
+                accessibilityHint={open ? t('exercise.hideMistake') : t('exercise.watchMistake')}
+                onPress={() => setOpenMistake(open ? null : i)}
+                style={styles.mistakeHead}
+              >
+                <Ionicons name="close-circle" size={22} color={colors.danger} />
+                <AppText style={styles.flex}>{m}</AppText>
+                <View style={[styles.watch, open && styles.watchOn]}>
+                  <Ionicons name={open ? 'stop' : 'play'} size={14} color={open ? colors.onDanger : colors.danger} />
+                  <AppText variant="caption" tone={open ? 'onAccent' : 'danger'}>
+                    {open ? t('exercise.hide') : t('exercise.watch')}
+                  </AppText>
+                </View>
+              </PressableScale>
+              {open ? (
+                <Animated.View entering={FadeIn.duration(250)} style={styles.mistakeBody}>
+                  <ExerciseMedia
+                    slug={exercise.slug}
+                    name={exercise.name}
+                    pattern={exercise.pattern}
+                    muscles={exercise.muscle_groups}
+                    fault={fault}
+                    height={wide ? 300 : 230}
+                  />
+                  <View style={styles.row}>
+                    <View style={[styles.legendDot, styles.dotRed]} />
+                    <AppText variant="caption" tone="muted" style={styles.flex}>
+                      {fault.front ? t('demo.faultLegendFront') : t('demo.faultLegend')}
+                    </AppText>
+                  </View>
+                </Animated.View>
+              ) : null}
+            </Animated.View>
+          );
+        })}
       </Section>
 
-      <Section title={t('exercise.muscles')}>
-        <AppText tone="muted">
-          {exercise.muscle_groups.map((m) => t(`filters.muscle.${m}`)).join(' · ')}
-        </AppText>
-      </Section>
-
-      <Section title={t('exercise.equipment')}>
-        <AppText tone="muted">
-          {exercise.equipment.map((e) => t(`filters.equipment.${e}`)).join(' · ')}
-        </AppText>
-      </Section>
+      {wide ? null : muscles}
 
       {easier ? <VariationLink label={t('exercise.easier')} exercise={easier} icon="arrow-down" /> : null}
       {harder ? <VariationLink label={t('exercise.harder')} exercise={harder} icon="arrow-up" /> : null}
+    </>
+  );
+
+  if (wide) {
+    return (
+      <Screen wide>
+        <View style={styles.columns}>
+          <View style={styles.side}>
+            {media}
+            {muscles}
+          </View>
+          <View style={styles.main}>{details}</View>
+        </View>
+      </Screen>
+    );
+  }
+  return (
+    <Screen>
+      {media}
+      {details}
     </Screen>
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
     <View style={styles.section}>
-      <AppText variant="heading" accessibilityRole="header">
-        {title}
-      </AppText>
+      <View style={styles.sectionHead}>
+        <AppText variant="heading" accessibilityRole="header">
+          {title}
+        </AppText>
+        {hint ? (
+          <AppText variant="caption" tone="muted">
+            {hint}
+          </AppText>
+        ) : null}
+      </View>
       {children}
+    </View>
+  );
+}
+
+function Tag({ text, muted = false }: { text: string; muted?: boolean }) {
+  return (
+    <View style={[styles.tag, muted && styles.tagMuted]}>
+      <AppText variant="caption" tone={muted ? 'muted' : 'accent'}>
+        {text}
+      </AppText>
+    </View>
+  );
+}
+
+function Stat({ icon, text }: { icon: 'repeat' | 'timer-outline'; text: string }) {
+  return (
+    <View style={styles.stat}>
+      <Ionicons name={icon} size={18} color={colors.accent} />
+      <AppText variant="label">{text}</AppText>
     </View>
   );
 }
@@ -177,17 +281,34 @@ function VariationLink({
 }
 
 const styles = StyleSheet.create({
-  media: {
-    aspectRatio: 16 / 10,
-    borderRadius: radius.lg,
+  columns: { flexDirection: 'row', gap: space.xxl, alignItems: 'flex-start' },
+  side: { flex: 1.05, gap: space.lg },
+  main: { flex: 1, gap: space.lg },
+  titleBlock: { gap: space.sm },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
+  tag: {
+    paddingHorizontal: space.sm,
+    paddingVertical: space.xxs,
+    borderRadius: radius.pill,
     backgroundColor: colors.accentSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: space.sm,
   },
-  titleBlock: { gap: space.xs },
+  tagMuted: { backgroundColor: colors.surfaceRaised },
+  statRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
+  stat: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
   safety: { backgroundColor: colors.warningSoft, borderColor: colors.warningSoft },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   section: { gap: space.md },
+  sectionHead: { gap: space.xxs },
   step: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
   stepNumber: {
     width: 28,
@@ -198,6 +319,35 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   flex: { flex: 1 },
+  mistake: {
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    overflow: 'hidden',
+  },
+  mistakeOpen: { borderColor: colors.danger },
+  mistakeHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    padding: space.md,
+    minHeight: touch.minTarget + 8,
+  },
+  watch: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+    paddingHorizontal: space.md,
+    minHeight: 32,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.danger,
+  },
+  watchOn: { backgroundColor: colors.danger },
+  mistakeBody: { paddingHorizontal: space.md, paddingBottom: space.md, gap: space.sm },
+  legendDot: { width: 10, height: 10, borderRadius: 5 },
+  dotRed: { backgroundColor: colors.danger },
   link: {
     flexDirection: 'row',
     alignItems: 'center',

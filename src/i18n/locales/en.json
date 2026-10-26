@@ -182,9 +182,27 @@
     "sleep": "Sleep",
     "soreness": "Muscles",
     "energy": "Energy",
-    "sleepLevels": { "1": "Terrible", "2": "Poor", "3": "OK", "4": "Good", "5": "Great" },
-    "sorenessLevels": { "1": "Very sore", "2": "Sore", "3": "A bit stiff", "4": "Fine", "5": "Fresh" },
-    "energyLevels": { "1": "Exhausted", "2": "Low", "3": "OK", "4": "Good", "5": "Buzzing" },
+    "sleepLevels": {
+      "1": "Terrible",
+      "2": "Poor",
+      "3": "OK",
+      "4": "Good",
+      "5": "Great"
+    },
+    "sorenessLevels": {
+      "1": "Very sore",
+      "2": "Sore",
+      "3": "A bit stiff",
+      "4": "Fine",
+      "5": "Fresh"
+    },
+    "energyLevels": {
+      "1": "Exhausted",
+      "2": "Low",
+      "3": "OK",
+      "4": "Good",
+      "5": "Buzzing"
+    },
     "score": "Readiness {{score}}/15",
     "lowDay": "Low day: we'll trim the volume and keep it gentle.",
     "goodDay": "Good to go: full session.",
@@ -302,7 +320,12 @@
     "mediaLowData": "Low-data mode: video downloads on Wi-Fi",
     "openExercise": "Open {{name}}",
     "notFound": "Exercise not found.",
-    "cameraCoach": "Camera form coach ready"
+    "cameraCoach": "Camera form coach ready",
+    "mistakesHint": "Tap a mistake to watch it acted out.",
+    "watchMistake": "Plays this mistake on the coach",
+    "hideMistake": "Stops the mistake demo",
+    "watch": "Watch",
+    "hide": "Hide"
   },
   "learn": {
     "title": "Learn",
@@ -404,7 +427,7 @@
     "fallbackTitle": "Camera coach unavailable",
     "backToManual": "Log by hand",
     "reasons": {
-      "web": "The camera coach runs in the phone app only.",
+      "web": "This browser can’t open a camera. Try Chrome or Safari, or use the phone app.",
       "flagOff": "The camera coach is switched off for now.",
       "notOptedIn": "Switch on the camera coach beta in your profile to try it.",
       "noModule": "This version of the app doesn't include the camera coach.",
@@ -422,7 +445,11 @@
       "hipsDown": "Lower your hips into a straight line",
       "stepIntoFrame": "Step back so your whole body is in view",
       "niceRep": "Nice rep!"
-    }
+    },
+    "loading": "Loading the movement tracker…",
+    "cameraError": "We couldn’t open the camera. Check the camera permission for this site and try again.",
+    "privacyWeb": "Everything is analysed in this browser. Nothing is recorded or uploaded.",
+    "retry": "Try again"
   },
   "skills": {
     "title": "Skill tree",
@@ -524,5 +551,28 @@
       "squat_rack": "Squat rack",
       "sturdy_table_or_bar": "Sturdy table or bar"
     }
+  },
+  "demo": {
+    "label": "Animated demo of {{name}}",
+    "coach": "Demo coach",
+    "female": "Female",
+    "male": "Male",
+    "playVideo": "Play video",
+    "videoLabel": "Video of {{name}}",
+    "faultLegend": "Red marks the mistake. The green outline is good form.",
+    "faultLegendFront": "Seen from the front: the knees cave in (red). The green outline tracks over the toes."
+  },
+  "muscles": {
+    "title": "Muscles worked",
+    "front": "Front",
+    "back": "Back",
+    "level3": "Main",
+    "level2": "Supporting",
+    "level1": "Stabilising",
+    "mapLabel": "Body map of the muscles this works: {{muscles}}",
+    "weekTitle": "Your muscle map this week",
+    "weekHint": "Brighter means more sets in the last 7 days.",
+    "weekEmpty": "Log a workout to see which muscles you trained.",
+    "weekLabel": "Body map of muscles trained this week: {{muscles}}"
   }
 }

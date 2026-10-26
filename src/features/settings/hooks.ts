@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { useDb } from '../../db/DbProvider';
 import { getMeta, setMeta } from '../../db/schema';
 import { APP_CONFIG_KEY } from '../../db/sync/engine';
+import type { DemoGender } from '../../demo/characters';
 
 const FormCoachConfigSchema = z.object({ enabled: z.boolean() });
 const BETA_FORM_COACH = 'beta_form_coach';
@@ -40,4 +41,21 @@ export function useBetaFormCoach() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['settings', BETA_FORM_COACH] }),
   });
   return { enabled: query.data ?? false, set: mutation.mutate };
+}
+
+const DEMO_GENDER = 'demo_gender';
+
+/** Which coach demonstrates the exercises (a local setting, never synced). */
+export function useDemoGender() {
+  const db = useDb();
+  const queryClient = useQueryClient();
+  const query = useQuery({
+    queryKey: ['settings', DEMO_GENDER],
+    queryFn: async (): Promise<DemoGender> => ((await getMeta(db, DEMO_GENDER)) === 'male' ? 'male' : 'female'),
+  });
+  const mutation = useMutation({
+    mutationFn: (gender: DemoGender) => setMeta(db, DEMO_GENDER, gender),
+    onMutate: (gender) => queryClient.setQueryData(['settings', DEMO_GENDER], gender),
+  });
+  return { gender: query.data ?? 'female', set: mutation.mutate };
 }

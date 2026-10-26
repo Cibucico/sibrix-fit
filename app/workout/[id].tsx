@@ -275,7 +275,14 @@ export default function PlayerScreen() {
 
         {pos && item && exercise && target ? (
           <Animated.View key={posKey + phase} entering={FadeIn.duration(200)} style={styles.body}>
-            <ExerciseMedia pattern={exercise.pattern} height={160} />
+            <ExerciseMedia
+              slug={exercise.slug}
+              name={exercise.name}
+              pattern={exercise.pattern}
+              muscles={exercise.muscle_groups}
+              videoUrl={exercise.video_url}
+              height={220}
+            />
             <View style={styles.titleRow}>
               <View style={styles.flex}>
                 <AppText variant="title" accessibilityRole="header">

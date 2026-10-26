@@ -50,7 +50,8 @@
       "expo-sqlite",
       "expo-localization",
       "expo-dev-client",
-      "./modules/sibrix-pose/app.plugin.js"
+      "./modules/sibrix-pose/app.plugin.js",
+      "expo-video"
     ]
   }
 }
