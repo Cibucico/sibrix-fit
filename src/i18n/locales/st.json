@@ -402,6 +402,46 @@
     "busy": "",
     "error": ""
   },
+  "pose": {
+    "title": "",
+    "beta": "",
+    "open": "",
+    "openHint": "",
+    "previewLabel": "",
+    "tracking": "",
+    "reps_one": "",
+    "reps_other": "",
+    "seconds_one": "",
+    "seconds_other": "",
+    "privacy": "",
+    "done": "",
+    "permission": "",
+    "allowCamera": "",
+    "permissionDenied": "",
+    "unavailable": "",
+    "fallbackTitle": "",
+    "backToManual": "",
+    "reasons": {
+      "web": "",
+      "flagOff": "",
+      "notOptedIn": "",
+      "noModule": "",
+      "lowMemory": "",
+      "tooSlow": "",
+      "unsupported": ""
+    },
+    "cues": {
+      "goDeeper": "",
+      "goLower": "",
+      "chestUp": "",
+      "backStraight": "",
+      "fullExtension": "",
+      "hipsUp": "",
+      "hipsDown": "",
+      "stepIntoFrame": "",
+      "niceRep": ""
+    }
+  },
   "skills": {
     "title": "",
     "subtitle": "",
@@ -443,6 +483,8 @@
     "consentGiven": "",
     "consentMissing": "",
     "giveConsent": "",
+    "betaFormCoach": "",
+    "betaFormCoachHint": "",
     "disclaimer": "",
     "disclaimerShort": "",
     "version": ""

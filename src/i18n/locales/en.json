@@ -384,6 +384,46 @@
     "busy": "The coach is busy right now. Please try again in a minute.",
     "error": "Your message couldn't be sent. Please try again."
   },
+  "pose": {
+    "title": "Camera coach",
+    "beta": "BETA",
+    "open": "Camera coach (beta)",
+    "openHint": "Counts your reps and checks your form with the front camera.",
+    "previewLabel": "Camera preview with your movement outline",
+    "tracking": "Tracking your movement…",
+    "reps_one": "{{count}} rep",
+    "reps_other": "{{count}} reps",
+    "seconds_one": "{{count}} second",
+    "seconds_other": "{{count}} seconds",
+    "privacy": "Everything is analysed on your phone. Nothing is recorded or uploaded.",
+    "done": "Done — use these numbers",
+    "permission": "The camera coach needs your camera to see your movement. Video never leaves your phone.",
+    "allowCamera": "Allow camera",
+    "permissionDenied": "Camera access is off. You can turn it on in your phone's settings.",
+    "unavailable": "The camera coach isn't available here. Log your sets by hand as usual.",
+    "fallbackTitle": "Camera coach unavailable",
+    "backToManual": "Log by hand",
+    "reasons": {
+      "web": "The camera coach runs in the phone app only.",
+      "flagOff": "The camera coach is switched off for now.",
+      "notOptedIn": "Switch on the camera coach beta in your profile to try it.",
+      "noModule": "This version of the app doesn't include the camera coach.",
+      "lowMemory": "To keep things smooth on this phone, the camera coach is off. Log your sets by hand.",
+      "tooSlow": "This phone can't keep up with live form checks, so we've switched to manual logging.",
+      "unsupported": "The camera coach doesn't support this exercise yet."
+    },
+    "cues": {
+      "goDeeper": "Go a little deeper",
+      "goLower": "Lower your chest further",
+      "chestUp": "Keep your chest up",
+      "backStraight": "Keep your back straight",
+      "fullExtension": "Squeeze up to full hip extension",
+      "hipsUp": "Lift your hips into a straight line",
+      "hipsDown": "Lower your hips into a straight line",
+      "stepIntoFrame": "Step back so your whole body is in view",
+      "niceRep": "Nice rep!"
+    }
+  },
   "skills": {
     "title": "Skill tree",
     "subtitle": "Each move has three levels. Level 3 unlocks the next challenge.",
@@ -425,6 +465,8 @@
     "consentGiven": "Given",
     "consentMissing": "Not given",
     "giveConsent": "Review and give consent",
+    "betaFormCoach": "Camera coach (beta)",
+    "betaFormCoachHint": "Counts reps and checks form for squats, push-ups, lunges, glute bridges and planks. Runs fully on your phone.",
     "disclaimer": "Not medical advice",
     "disclaimerShort": "Sibrix Fit gives general exercise guidance only. See a doctor or physiotherapist for pain, injury or medical conditions.",
     "version": "Version {{version}}"

@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
@@ -27,6 +27,7 @@ import { defaultSetValues, playerPosition } from '../../src/features/workout/log
 import { RpePicker } from '../../src/features/workout/RpePicker';
 import { say, stopVoice, tipFor, useVoice } from '../../src/features/workout/voice';
 import { useScreenAwake } from '../../src/features/workout/useScreenAwake';
+import { useFormCoachAvailability, useFormCoachResult } from '../../src/features/formCoach/useFormCoach';
 import type { PlannedItem } from '../../src/lib/schemas/user';
 import { feedback } from '../../src/theme/feedback';
 import { colors, space, touch } from '../../src/theme/tokens';
@@ -35,6 +36,7 @@ type Phase = 'work' | 'timing' | 'rest';
 
 export default function PlayerScreen() {
   useScreenAwake();
+  const coach = useFormCoachAvailability();
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data, isPending } = useWorkout(id);
@@ -90,6 +92,19 @@ export default function PlayerScreen() {
     setLoadKg(last?.load_kg ?? d.loadKg ?? 0);
     setRpe(null);
   }
+
+  // Back from the camera coach: use the reps / seconds it counted for this set.
+  const takeCoachResult = useFormCoachResult((s) => s.take);
+  const currentExerciseId = item?.exercise_id;
+  useFocusEffect(
+    useCallback(() => {
+      if (!currentExerciseId) return;
+      const counted = takeCoachResult(currentExerciseId);
+      if (!counted) return;
+      if (counted.reps > 0) setReps(counted.reps);
+      if (counted.seconds > 0) setSeconds(counted.seconds);
+    }, [currentExerciseId, takeCoachResult]),
+  );
 
   // Voice: announce each set (and a new exercise) when work starts.
   const announced = useRef('');
@@ -316,6 +331,14 @@ export default function PlayerScreen() {
                   ) : null}
                 </View>
                 <RpePicker value={rpe} onChange={setRpe} />
+                {coach.available && exercise.pose_trackable ? (
+                  <Button
+                    variant="secondary"
+                    label={t('pose.open')}
+                    accessibilityHint={t('pose.openHint')}
+                    onPress={() => router.push({ pathname: '/form-coach/[slug]', params: { slug: exercise.slug } })}
+                  />
+                ) : null}
                 {manualSwap ? (
                   swapOpen ? (
                     <Card>

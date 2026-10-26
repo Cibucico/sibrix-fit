@@ -24,7 +24,11 @@ export interface RemoteApi {
   getContentVersion(): Promise<number | null>;
   /** All content tables, keyed by table name. */
   fetchContent(): Promise<Record<string, unknown[]>>;
+  /** Remote app config / feature flags (key -> JSON value). Optional. */
+  getAppConfig?(): Promise<Record<string, unknown>>;
 }
+
+export const APP_CONFIG_KEY = 'app_config';
 
 export type SyncResult =
   | { ok: true; pushed: number; pulled: number; contentUpdated: boolean }
@@ -208,6 +212,9 @@ export async function runSync(db: Db, api: RemoteApi, userId: string): Promise<S
       if (pull.error) return { ok: false, error: pull.error, pushed, pulled };
     }
     const contentUpdated = await syncContent(db, api);
+    if (api.getAppConfig) {
+      await setMeta(db, APP_CONFIG_KEY, JSON.stringify(await api.getAppConfig()));
+    }
     return { ok: true, pushed, pulled, contentUpdated };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : String(e), pushed, pulled };

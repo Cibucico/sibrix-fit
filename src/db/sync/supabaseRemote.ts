@@ -41,6 +41,13 @@ export function supabaseRemote(client: SupabaseClient): RemoteApi {
       return data ? ContentMetaSchema.parse(data).version : null;
     },
 
+    async getAppConfig() {
+      const { data, error } = await client.from('app_config').select('key, value');
+      if (error) throw new Error(`app_config: ${error.message}`);
+      const rows = z.array(z.object({ key: z.string(), value: z.unknown() })).parse(data ?? []);
+      return Object.fromEntries(rows.map((r) => [r.key, r.value]));
+    },
+
     async fetchContent() {
       const out: Record<string, unknown[]> = {};
       for (const table of CONTENT_TABLES) {

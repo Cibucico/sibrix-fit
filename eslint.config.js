@@ -17,6 +17,11 @@ module.exports = defineConfig([
     },
   },
   {
+    // Config plugins run in Node at prebuild time.
+    files: ['modules/*/app.plugin.js'],
+    languageOptions: { globals: { __dirname: 'readonly', require: 'readonly', module: 'writable' } },
+  },
+  {
     // "No hardcoded text": screens and components must render strings via t().
     files: ['app/**/*.tsx', 'src/**/*.tsx'],
     rules: {

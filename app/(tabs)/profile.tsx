@@ -11,6 +11,7 @@ import { Screen } from '../../src/components/Screen';
 import { AccountCard } from '../../src/features/profile/AccountCard';
 import { useConsents, useProfile, useUpdateProfile } from '../../src/features/profile/hooks';
 import { SyncCard } from '../../src/features/profile/SyncCard';
+import { useBetaFormCoach } from '../../src/features/settings/hooks';
 import { LANGUAGES, type Language, setLanguage } from '../../src/i18n';
 import { colors, space } from '../../src/theme/tokens';
 
@@ -20,6 +21,7 @@ export default function ProfileScreen() {
   const { data: consents = [] } = useConsents();
   const updateProfile = useUpdateProfile();
   const hasConsent = consents.some((c) => c.data.kind === 'popia');
+  const betaFormCoach = useBetaFormCoach();
 
   const chooseLanguage = (lang: Language) => {
     setLanguage(lang);
@@ -72,6 +74,23 @@ export default function ProfileScreen() {
           </View>
         </Card>
       ) : null}
+
+      <Card>
+        <View style={styles.row}>
+          <View style={styles.flex}>
+            <AppText variant="heading">{t('profile.betaFormCoach')}</AppText>
+            <AppText tone="muted">{t('profile.betaFormCoachHint')}</AppText>
+          </View>
+          <Switch
+            value={betaFormCoach.enabled}
+            onValueChange={betaFormCoach.set}
+            accessibilityLabel={t('profile.betaFormCoach')}
+            accessibilityHint={t('profile.betaFormCoachHint')}
+            trackColor={{ false: colors.surfaceRaised, true: colors.accent }}
+            thumbColor={colors.text}
+          />
+        </View>
+      </Card>
 
       <Card>
         <AppText variant="heading">{t('profile.consent')}</AppText>
