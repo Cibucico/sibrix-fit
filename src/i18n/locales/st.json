@@ -574,5 +574,18 @@
     "weekHint": "",
     "weekEmpty": "",
     "weekLabel": ""
+  },
+  "load": {
+    "title": "",
+    "total": "",
+    "breakdown": "",
+    "addPlate": "",
+    "removeLast": "",
+    "barOnly": "",
+    "max": "",
+    "perHand": "",
+    "add": "",
+    "remove": "",
+    "hint": ""
   }
 }

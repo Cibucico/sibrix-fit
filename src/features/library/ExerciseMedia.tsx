@@ -15,7 +15,6 @@ import { PressableScale } from '../../components/PressableScale';
 import { DEMO_GENDERS, STUDIO } from '../../demo/characters';
 import { ExerciseDemo } from '../../demo/ExerciseDemo';
 import { demoFor } from '../../demo/moves';
-import type { Fault } from '../../demo/rig';
 import type { MuscleGroup, Pattern } from '../../lib/schemas/content';
 import { colors, radius, space, touch } from '../../theme/tokens';
 import { figureFocus } from '../muscles/mapping';
@@ -33,8 +32,14 @@ type Props = {
   height?: number;
   /** Show the female / male coach switch and the glow legend under the stage. */
   showControls?: boolean;
-  /** Act out a common mistake (good form shows as a green ghost). */
-  fault?: Fault | null;
+  /** Act out common mistake number `mistake` (good form shows as a green ghost). */
+  mistake?: number | null;
+  /** Barbell plates per side, heaviest first. */
+  plates?: readonly number[] | null;
+  /** Dumbbell weight per hand, kg. */
+  dumbbellKg?: number | null;
+  /** Draw the weights; off shows the movement on its own (the default). */
+  weights?: boolean;
 };
 
 /**
@@ -42,16 +47,29 @@ type Props = {
  * animated studio coach (vectors, so it works offline and costs no data),
  * otherwise a placeholder.
  */
-export function ExerciseMedia({ slug, name, pattern, muscles, videoUrl, height = 240, showControls = false, fault = null }: Props) {
+export function ExerciseMedia({
+  slug,
+  name,
+  pattern,
+  muscles,
+  videoUrl,
+  height = 240,
+  showControls = false,
+  mistake = null,
+  plates = null,
+  dumbbellKg = null,
+  weights = false,
+}: Props) {
   const { t } = useTranslation();
   const coach = useDemoGender();
-  const move = demoFor(slug);
+  const demo = demoFor(slug);
   const focus = useMemo(() => figureFocus(muscles), [muscles]);
+  const fault = mistake !== null;
 
   if (videoUrl && !fault) {
     return <ExerciseVideo url={videoUrl} name={name} height={height} />;
   }
-  if (!move) return <Placeholder pattern={pattern} height={height} />;
+  if (!demo) return <Placeholder pattern={pattern} height={height} />;
 
   return (
     <View style={styles.wrap}>
@@ -61,7 +79,15 @@ export function ExerciseMedia({ slug, name, pattern, muscles, videoUrl, height =
         accessibilityRole="image"
         accessibilityLabel={t('demo.label', { name })}
       >
-        <ExerciseDemo move={move} gender={coach.gender} focus={focus} fault={fault} />
+        <ExerciseDemo
+          demo={demo}
+          gender={coach.gender}
+          focus={focus}
+          mistake={mistake}
+          plates={plates}
+          dumbbellKg={dumbbellKg}
+          weights={weights}
+        />
       </View>
       {showControls ? (
         <View style={styles.controls}>

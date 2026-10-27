@@ -10,8 +10,9 @@ import { Card } from '../../src/components/Card';
 import { PressableScale } from '../../src/components/PressableScale';
 import { Screen } from '../../src/components/Screen';
 import { useExercise, useExercisesByIds } from '../../src/db/queries';
-import { faultFor } from '../../src/demo/moves';
+import { demoFor, hasMistakeDemo, loadKind } from '../../src/demo/moves';
 import { ExerciseMedia } from '../../src/features/library/ExerciseMedia';
+import { BarbellLoader, DumbbellLoader } from '../../src/features/library/LoadControl';
 import { exerciseHeat } from '../../src/features/muscles/mapping';
 import { MuscleMap } from '../../src/features/muscles/MuscleMap';
 import type { Exercise } from '../../src/lib/schemas/content';
@@ -30,6 +31,9 @@ export default function ExerciseScreen() {
   );
   const { data: links = [] } = useExercisesByIds(linkIds);
   const [openMistake, setOpenMistake] = useState<number | null>(null);
+  const [plates, setPlates] = useState<number[]>([20]);
+  const [dumbbellKg, setDumbbellKg] = useState(10);
+  const [weights, setWeights] = useState(false);
   const heat = useMemo(() => exerciseHeat(exercise?.muscle_groups ?? []), [exercise?.muscle_groups]);
 
   if (isPending) return <Screen>{null}</Screen>;
@@ -50,7 +54,8 @@ export default function ExerciseScreen() {
       ? t('exercise.repsTarget', { sets: target.sets, low: target.rep_range[0], high: target.rep_range[1] })
       : t('exercise.timeTarget', { sets: target.sets, seconds: target.seconds });
   const muscleNames = exercise.muscle_groups.map((m) => t(`filters.muscle.${m}`)).join(' · ');
-  const hasFaults = exercise.common_mistakes.some((_, i) => faultFor(exercise.slug, i));
+  const hasFaults = exercise.common_mistakes.some((_, i) => hasMistakeDemo(exercise.slug, i));
+  const load = loadKind(demoFor(exercise.slug));
 
   const media = (
     <ExerciseMedia
@@ -61,8 +66,32 @@ export default function ExerciseScreen() {
       videoUrl={exercise.video_url}
       height={wide ? 360 : 280}
       showControls
+      plates={plates}
+      dumbbellKg={dumbbellKg}
+      weights={weights}
     />
   );
+
+  const loader = load ? (
+    <View style={styles.loader}>
+      <PressableScale
+        accessibilityRole="switch"
+        aria-checked={weights}
+        accessibilityLabel={weights ? t('load.remove') : t('load.add')}
+        accessibilityHint={t('load.hint')}
+        haptic="select"
+        onPress={() => setWeights((w) => !w)}
+        style={[styles.weightsButton, weights && styles.weightsButtonOn]}
+      >
+        <Ionicons name={weights ? 'remove-circle' : 'barbell'} size={20} color={weights ? colors.onAccent : colors.accent} />
+        <AppText variant="label" tone={weights ? 'onAccent' : 'accent'}>
+          {weights ? t('load.remove') : t('load.add')}
+        </AppText>
+      </PressableScale>
+      {weights && load === 'barbell' ? <BarbellLoader plates={plates} onChange={setPlates} /> : null}
+      {weights && load === 'dumbbell' ? <DumbbellLoader kg={dumbbellKg} onChange={setDumbbellKg} /> : null}
+    </View>
+  ) : null;
 
   const muscles = (
     <Section title={t('muscles.title')}>
@@ -124,8 +153,9 @@ export default function ExerciseScreen() {
 
       <Section title={t('exercise.mistakes')} hint={hasFaults ? t('exercise.mistakesHint') : undefined}>
         {exercise.common_mistakes.map((m, i) => {
-          const fault = faultFor(exercise.slug, i);
-          if (!fault) return <Bullet key={i} icon="close-circle" color={colors.danger} text={m} />;
+          if (!hasMistakeDemo(exercise.slug, i)) return <Bullet key={i} icon="close-circle" color={colors.danger} text={m} />;
+          const front = demoFor(exercise.slug)?.faults[i];
+          const frontView = !!front && 'front' in front && front.front === 'knees';
           const open = openMistake === i;
           return (
             <Animated.View key={i} layout={LinearTransition.duration(220)} style={[styles.mistake, open && styles.mistakeOpen]}>
@@ -153,13 +183,16 @@ export default function ExerciseScreen() {
                     name={exercise.name}
                     pattern={exercise.pattern}
                     muscles={exercise.muscle_groups}
-                    fault={fault}
+                    mistake={i}
+                    plates={plates}
+                    dumbbellKg={dumbbellKg}
+                    weights={weights}
                     height={wide ? 300 : 230}
                   />
                   <View style={styles.row}>
                     <View style={[styles.legendDot, styles.dotRed]} />
                     <AppText variant="caption" tone="muted" style={styles.flex}>
-                      {fault.front ? t('demo.faultLegendFront') : t('demo.faultLegend')}
+                      {frontView ? t('demo.faultLegendFront') : t('demo.faultLegend')}
                     </AppText>
                   </View>
                 </Animated.View>
@@ -182,6 +215,7 @@ export default function ExerciseScreen() {
         <View style={styles.columns}>
           <View style={styles.side}>
             {media}
+            {loader}
             {muscles}
           </View>
           <View style={styles.main}>{details}</View>
@@ -192,6 +226,7 @@ export default function ExerciseScreen() {
   return (
     <Screen>
       {media}
+      {loader}
       {details}
     </Screen>
   );
@@ -282,6 +317,20 @@ function VariationLink({
 
 const styles = StyleSheet.create({
   columns: { flexDirection: 'row', gap: space.xxl, alignItems: 'flex-start' },
+  loader: { gap: space.sm },
+  weightsButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space.sm,
+    minHeight: touch.minTarget,
+    paddingHorizontal: space.lg,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.accent,
+    alignSelf: 'flex-start',
+  },
+  weightsButtonOn: { backgroundColor: colors.accent },
   side: { flex: 1.05, gap: space.lg },
   main: { flex: 1, gap: space.lg },
   titleBlock: { gap: space.sm },

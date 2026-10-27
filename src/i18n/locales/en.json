@@ -574,5 +574,18 @@
     "weekHint": "Brighter means more sets in the last 7 days.",
     "weekEmpty": "Log a workout to see which muscles you trained.",
     "weekLabel": "Body map of muscles trained this week: {{muscles}}"
+  },
+  "load": {
+    "title": "Load on the bar",
+    "total": "{{kg}} kg",
+    "breakdown": "Bar {{bar}} kg + {{side}} kg each side",
+    "addPlate": "Add a {{kg}} kg plate to each side",
+    "removeLast": "Take the last plates off",
+    "barOnly": "Back to the empty bar",
+    "max": "That’s as many plates as the bar holds.",
+    "perHand": "Weight per hand",
+    "add": "Add weights",
+    "remove": "Remove weights",
+    "hint": "Shows the bar or dumbbells on the coach and lets you choose the weight"
   }
 }

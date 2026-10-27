@@ -13,6 +13,7 @@ import { ProgressBar } from '../../src/components/ProgressBar';
 import { Screen } from '../../src/components/Screen';
 import { Stepper } from '../../src/components/Stepper';
 import { chooseSwap, type EngineExercise, isWeighted } from '../../src/engine';
+import { platesFor } from '../../src/demo/rig';
 import { ExerciseMedia } from '../../src/features/library/ExerciseMedia';
 import { useProfile } from '../../src/features/profile/hooks';
 import {
@@ -281,6 +282,9 @@ export default function PlayerScreen() {
               pattern={exercise.pattern}
               muscles={exercise.muscle_groups}
               videoUrl={exercise.video_url}
+              weights={weighted && loadKg > 0}
+              plates={platesFor(loadKg)}
+              dumbbellKg={loadKg}
               height={220}
             />
             <View style={styles.titleRow}>

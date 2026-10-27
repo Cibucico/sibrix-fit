@@ -49,11 +49,34 @@ export type DemoMove = {
   frames: readonly Keyframe[];
   /** Which way elbows bend: -1 back (default), 1 forward (lying on the back). */
   elbow?: 1 | -1;
-  /** Equipment drawn with the figure. */
-  hold?: 'goblet' | 'dumbbells';
+  /** Equipment held: dumbbells, one dumbbell at the chest, a barbell in the hands or across the upper back. */
+  hold?: 'goblet' | 'dumbbell' | 'dumbbells' | 'barbell' | 'backBar';
   /** An exercise mat from x0 to x1. */
   mat?: Vec;
+  /** Fixed furniture: boxes / benches / chairs, a wall, a bar or table edge. */
+  scene?: readonly Scenery[];
+  /**
+   * Arms for the unloaded version (one target per frame), when holding nothing
+   * changes how the arms should move, e.g. a back squat without the bar.
+   */
+  bareArms?: readonly ArmTarget[];
+  /** Elbow bend direction for the unloaded arms (defaults to `elbow`). */
+  bareElbow?: 1 | -1;
 };
+
+/** The move as done without weights: the unloaded arm targets, if it has them. */
+export function withoutWeights(move: DemoMove): DemoMove {
+  const arms = move.bareArms;
+  if (!arms) return move;
+  return {
+    ...move,
+    hold: undefined,
+    elbow: move.bareElbow ?? -1,
+    frames: move.frames.map((f, i) => ({ ...f, armN: arms[i] ?? f.armN, armF: undefined })),
+  };
+}
+
+export type Scenery = { box: readonly [x0: number, x1: number, height: number] } | { wall: number } | { bar: Vec };
 
 /** Where a fault is flagged on the body. */
 export type FlagSpot =
@@ -67,7 +90,10 @@ export type FlagSpot =
   | 'chest'
   | 'shoulders'
   | 'elbows'
-  | 'hands';
+  | 'hands'
+  | 'head'
+  | 'farFoot'
+  | 'farKnee';
 
 /**
  * A common mistake, as a change to the move. Offsets are in the reference
@@ -121,8 +147,13 @@ export type Build = {
   head: number;
   /** Torso outline in its own frame [toward the chest, up the spine from the hip]. */
   torsoShape: readonly Vec[];
-  /** A hair bun (drawn behind the head). */
-  bun: boolean;
+  /** Shorts / leggings waistband area, same frame. */
+  hipsShape: readonly Vec[];
+  hair: 'fade' | 'puff';
+  /** Fraction of the upper arm covered by a sleeve (0 = vest). */
+  sleeve: number;
+  /** Fraction of the leg covered: < 0.5 shorts, 1 = full-length leggings. */
+  legCover: number;
 };
 
 /** Muscle groups the figure can light up, and how hard they work (1 main, 2 supporting). */
@@ -131,18 +162,31 @@ export type MuscleFocus = Partial<Record<FigureMuscle, 1 | 2>>;
 
 export const LAYERS = [
   'shadow',
-  'mat',
+  'scene',
   'farProp',
   'farArm',
+  'farSleeve',
   'farLeg',
+  'farLegCover',
+  'farShoe',
+  'farSole',
   'farMuscle',
-  'hair',
+  'bun',
+  'neck',
   'torso',
+  'hips',
   'torsoSupport',
   'torsoMain',
   'head',
+  'ear',
+  'face',
+  'hairTop',
   'nearLeg',
+  'nearLegCover',
+  'nearShoe',
+  'nearSole',
   'nearArm',
+  'nearSleeve',
   'shine',
   'limbSupport',
   'limbMain',
@@ -151,7 +195,11 @@ export const LAYERS = [
 ] as const;
 export type LayerKey = (typeof LAYERS)[number];
 export type FigurePaths = Record<LayerKey, string>;
-export type FigureFrame = { d: FigurePaths; effort: number };
+/** One frame: every layer's path, how hard the rep works now, and the plate discs (inner first). */
+export type FigureFrame = { d: FigurePaths; effort: number; plates: readonly string[] };
+
+/** Most plates drawn per side. */
+export const MAX_PLATES = 8;
 
 /** Far limbs sit a little up and back, so they read as behind the body. */
 const FAR: Vec = [-3, 1.5];
@@ -459,7 +507,7 @@ export function capsule(ax: number, ay: number, bx: number, by: number, r1: numb
 }
 
 /**
- * Part of a limb's surface (a muscle, a highlight): a thinner capsule running
+ * Part of a limb's surface (a muscle, a highlight, a sleeve): a capsule running
  * from f0 to f1 along the segment, pushed toward one side by `side` × radius.
  * side > 0 is the limb's front (the way a hanging limb faces).
  */
@@ -486,12 +534,13 @@ function band(a: Vec, b: Vec, r1: number, r2: number, f0: number, f1: number, si
 
 export function circle(cx: number, cy: number, r: number) {
   'worklet';
-  return `M${pt(cx - r, cy)}A${r} ${r} 0 1 0 ${pt(cx + r, cy)}A${r} ${r} 0 1 0 ${pt(cx - r, cy)}Z`;
+  // Same winding as capsules, so overlapping shapes in one path merge instead of cutting holes.
+  return `M${pt(cx - r, cy)}A${r} ${r} 0 1 1 ${pt(cx + r, cy)}A${r} ${r} 0 1 1 ${pt(cx - r, cy)}Z`;
 }
 
 function ellipse(cx: number, cy: number, rx: number, ry: number) {
   'worklet';
-  return `M${pt(cx - rx, cy)}A${rx} ${ry} 0 1 0 ${pt(cx + rx, cy)}A${rx} ${ry} 0 1 0 ${pt(cx - rx, cy)}Z`;
+  return `M${pt(cx - rx, cy)}A${rx} ${ry} 0 1 1 ${pt(cx + rx, cy)}A${rx} ${ry} 0 1 1 ${pt(cx - rx, cy)}Z`;
 }
 
 function rect(x0: number, y0: number, x1: number, y1: number) {
@@ -530,32 +579,67 @@ export function blob(points: readonly Vec[], ox: number, oy: number, u: Vec, v: 
   return `${d}Z`;
 }
 
-/** Foot outline in the foot's frame [along the foot from the ankle, up]. */
-const FOOT: readonly Vec[] = [
-  [-6, -7],
-  [8, -7.4],
-  [17.5, -6.8],
-  [18.5, -4],
-  [13, -2.2],
-  [5, 1.5],
-  [-1, 3.6],
-  [-6, 1.2],
+/** Trainer outline in the foot's frame [along the foot from the ankle, up]. */
+const SHOE: readonly Vec[] = [
+  [-6.5, -7],
+  [8, -7.5],
+  [18, -7],
+  [19.5, -3.5],
+  [14, -1],
+  [5, 2.2],
+  [-1, 4.2],
+  [-6.8, 1.5],
 ];
 
-function foot(ax: number, ay: number, toeDeg: number, s: number) {
+function footFrame(toeDeg: number): [Vec, Vec] {
   'worklet';
   const a = toeDeg * DEG;
-  return blob(FOOT, ax, ay, [Math.cos(a), Math.sin(a)], [-Math.sin(a), Math.cos(a)], s);
+  return [
+    [Math.cos(a), Math.sin(a)],
+    [-Math.sin(a), Math.cos(a)],
+  ];
 }
 
-function leg(hip: Vec, knee: Vec, ankle: Vec, toe: number, b: Build) {
+function shoe(ax: number, ay: number, toeDeg: number, s: number) {
+  'worklet';
+  const fr = footFrame(toeDeg);
+  return blob(SHOE, ax, ay, fr[0], fr[1], s);
+}
+
+/** The trainer's sole: a darker strip along the bottom. */
+function sole(ax: number, ay: number, toeDeg: number, s: number) {
+  'worklet';
+  const fr = footFrame(toeDeg);
+  const u = fr[0];
+  const v = fr[1];
+  const hx = ax + (u[0] * -6 + v[0] * -6.4) * s;
+  const hy = ay + (u[1] * -6 + v[1] * -6.4) * s;
+  const tx = ax + (u[0] * 18.2 + v[0] * -6.2) * s;
+  const ty = ay + (u[1] * 18.2 + v[1] * -6.2) * s;
+  return capsule(hx, hy, tx, ty, 1.3 * s, 1.1 * s);
+}
+
+function leg(hip: Vec, knee: Vec, ankle: Vec, b: Build) {
   'worklet';
   const s = b.scale;
   return (
     capsule(hip[0], hip[1], knee[0], knee[1], b.thigh[0] * s, b.thigh[1] * s) +
-    capsule(knee[0], knee[1], ankle[0], ankle[1], b.shin[0] * s, b.shin[1] * s) +
-    foot(ankle[0], ankle[1], toe, s)
+    capsule(knee[0], knee[1], ankle[0], ankle[1], b.shin[0] * s, b.shin[1] * s)
   );
+}
+
+/** The covered part of a leg: shorts down the thigh, or leggings to the ankle. */
+function legCover(hip: Vec, knee: Vec, ankle: Vec, b: Build) {
+  'worklet';
+  const s = b.scale;
+  const grow = 0.6; // fabric sits just proud of the skin
+  if (b.legCover >= 1) {
+    return (
+      capsule(hip[0], hip[1], knee[0], knee[1], b.thigh[0] * s + grow, b.thigh[1] * s + grow) +
+      capsule(knee[0], knee[1], ankle[0], ankle[1], b.shin[0] * s + grow, b.shin[1] * s + grow * 0.8)
+    );
+  }
+  return band(hip, knee, b.thigh[0] * s + 1.3, b.thigh[1] * s + 1.3, 0, b.legCover * 2, 0, 1);
 }
 
 function arm(shoulder: Vec, elbow: Vec, wrist: Vec, b: Build) {
@@ -568,16 +652,138 @@ function arm(shoulder: Vec, elbow: Vec, wrist: Vec, b: Build) {
   );
 }
 
-/** A dumbbell seen end-on: the plate, with its handle stub. */
-function plate(x: number, y: number) {
+function sleeve(shoulder: Vec, elbow: Vec, b: Build) {
   'worklet';
-  return circle(x, y, 7.5);
+  if (b.sleeve <= 0) return '';
+  const s = b.scale;
+  return band(shoulder, elbow, b.upperArm[0] * s + 1.4, b.upperArm[1] * s + 1.4, 0, b.sleeve, 0, 1);
+}
+
+/** A dumbbell seen end-on: the plate (bigger for heavier dumbbells). */
+function plate(x: number, y: number, kg: number) {
+  'worklet';
+  return circle(x, y, 6 + Math.min(5, kg / 6));
 }
 
 /** A dumbbell held upright against the chest. */
 function goblet(x: number, y: number) {
   'worklet';
   return rect(x - 7, y + 8, x + 7, y + 13) + rect(x - 1.8, y - 9, x + 1.8, y + 9) + rect(x - 7, y - 13, x + 7, y - 8);
+}
+
+/** Olympic plates: radius (cm) and competition colour by weight. */
+export const PLATES: readonly { kg: number; r: number; color: string }[] = [
+  { kg: 25, r: 22.5, color: '#E5484D' },
+  { kg: 20, r: 22.5, color: '#3B82F6' },
+  { kg: 15, r: 20, color: '#F5C542' },
+  { kg: 10, r: 16.5, color: '#46B865' },
+  { kg: 5, r: 11.5, color: '#E8EBF0' },
+  { kg: 2.5, r: 9.5, color: '#E5484D' },
+  { kg: 1.25, r: 8, color: '#B8C0CC' },
+];
+export const BAR_KG = 20;
+
+/** Plates per side for a total barbell load (heaviest first, nearest the body). */
+export function platesFor(totalKg: number, barKg = BAR_KG): number[] {
+  let side = Math.max(0, (totalKg - barKg) / 2);
+  const out: number[] = [];
+  for (const p of PLATES) {
+    while (side >= p.kg - 1e-9 && out.length < MAX_PLATES) {
+      out.push(p.kg);
+      side -= p.kg;
+    }
+  }
+  return out;
+}
+
+export function plateRadius(kg: number) {
+  'worklet';
+  for (let i = 0; i < PLATES.length; i++) if (PLATES[i]!.kg === kg) return PLATES[i]!.r;
+  return 8;
+}
+
+/** Plate discs seen end-on: each further-out plate a touch smaller, so the stack shows as rings. */
+function plateDiscs(x: number, y: number, plates: readonly number[]): string[] {
+  'worklet';
+  const out: string[] = [];
+  for (let i = 0; i < MAX_PLATES; i++) {
+    const kg = plates[i];
+    out.push(kg === undefined ? '' : circle(x, y, plateRadius(kg) - i * 0.9));
+  }
+  // The bar's sleeve end, always in front.
+  out.push(circle(x, y, 2.6));
+  return out;
+}
+
+function scenery(items: readonly Scenery[] | undefined, mat: Vec | undefined, s: number) {
+  'worklet';
+  let d = mat ? rect(mat[0] * s, 0, mat[1] * s, 1.6) : '';
+  if (!items) return d;
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i]!;
+    if ('box' in it) {
+      const x0 = it.box[0] * s;
+      const x1 = it.box[1] * s;
+      const h = it.box[2] * s;
+      d += rect(x0, 0, x1, h - 3) + rect(x0 - 1.5, h - 4, x1 + 1.5, h);
+    } else if ('wall' in it) {
+      d += rect(it.wall * s, 0, it.wall * s + 8, 230);
+    } else {
+      d += circle(it.bar[0] * s, it.bar[1] * s, 2.6) + rect(it.bar[0] * s - 0.8, 0, it.bar[0] * s + 0.8, it.bar[1] * s - 2);
+    }
+  }
+  return d;
+}
+
+/** Head outline in the head's frame [toward the face, up], for an 11 cm head. */
+const HEAD: readonly Vec[] = [
+  [-10.4, 1],
+  [-8.6, 7.6],
+  [-3, 11.3],
+  [3.4, 11],
+  [8.3, 7.4],
+  [10.3, 2],
+  [10.4, -2.6],
+  [9.2, -6.6],
+  [6, -9.8],
+  [1, -11],
+  [-4.4, -9.8],
+  [-8.4, -6.4],
+  [-10.6, -2.4],
+];
+/** Short fade: a cap over the top and back of the head. */
+const FADE: readonly Vec[] = [
+  [-11, 0.5],
+  [-10, 7.4],
+  [-4, 12.2],
+  [3.6, 12],
+  [8.4, 8.6],
+  [9.4, 6.4],
+  [6, 8.4],
+  [0, 9.4],
+  [-6.6, 6.4],
+  [-8.6, 0.5],
+];
+/** Hairline under an afro puff. */
+const PUFF_LINE: readonly Vec[] = [
+  [-11.2, -0.5],
+  [-10.6, 7.8],
+  [-4.4, 12.6],
+  [3.8, 12.4],
+  [8.8, 8.8],
+  [9.8, 6.2],
+  [6, 8.2],
+  [0, 9.8],
+  [-6.8, 7],
+  [-8.8, -0.5],
+];
+
+/** A point in the head's frame (u toward the face, up through the crown), scaled by hs. */
+function headPoint(j: Joints, hs: number, a: number, b: number): Vec {
+  'worklet';
+  const ux = j.headDir[1];
+  const uy = -j.headDir[0];
+  return [j.head[0] + (ux * a + j.headDir[0] * b) * hs, j.head[1] + (uy * a + j.headDir[1] * b) * hs];
 }
 
 /** Torso muscle areas, in the torso's frame. */
@@ -627,21 +833,24 @@ function torsoMuscles(level: 1 | 2, focus: MuscleFocus, j: Joints, s: number) {
   return d;
 }
 
-/** Highlights on the lit (upper) side of the near limbs: they read as rounded, 3D forms. */
+/** Light comes from above: a limb's highlight goes on whichever side faces up. */
+function highlight(a: Vec, c: Vec, r1: number, r2: number) {
+  'worklet';
+  const up = c[0] - a[0] >= 0 ? 1 : -1;
+  return band(a, c, r1, r2, 0.15, 0.8, 0.45 * up, 0.26);
+}
+
+/** Highlights on the near limbs and crown: they read as rounded, 3D forms. */
 function shine(j: Joints, b: Build) {
   'worklet';
   const s = b.scale;
-  const seg = (a: Vec, c: Vec, r1: number, r2: number) => {
-    // Light comes from above: push the highlight toward whichever side faces up.
-    const up = c[0] - a[0] >= 0 ? 1 : -1;
-    return band(a, c, r1 * s, r2 * s, 0.15, 0.8, 0.45 * up, 0.28);
-  };
+  const crown = headPoint(j, b.head / 11, 3, 6);
   return (
-    seg(j.hip, j.kneeN, b.thigh[0], b.thigh[1]) +
-    seg(j.kneeN, j.ankleN, b.shin[0], b.shin[1]) +
-    seg(j.shoulder, j.elbowN, b.upperArm[0], b.upperArm[1]) +
-    seg(j.elbowN, j.wristN, b.forearm[0], b.forearm[1]) +
-    circle(j.head[0] + j.headDir[0] * b.head * 0.35 + j.front[0] * 2, j.head[1] + j.headDir[1] * b.head * 0.35 + j.front[1] * 2, b.head * 0.32)
+    highlight(j.hip, j.kneeN, b.thigh[0] * s, b.thigh[1] * s) +
+    highlight(j.kneeN, j.ankleN, b.shin[0] * s, b.shin[1] * s) +
+    highlight(j.shoulder, j.elbowN, b.upperArm[0] * s, b.upperArm[1] * s) +
+    highlight(j.elbowN, j.wristN, b.forearm[0] * s, b.forearm[1] * s) +
+    circle(crown[0], crown[1], b.head * 0.22)
   );
 }
 
@@ -650,91 +859,119 @@ function flagAt(spot: FlagSpot, j: Joints, s: number) {
   let x = j.hip[0];
   let y = j.hip[1];
   let r = 11;
-  const along = (u: number, f: number) => {
-    x = j.hip[0] + (j.spine[0] * u + j.front[0] * f) * s;
-    y = j.hip[1] + (j.spine[1] * u + j.front[1] * f) * s;
-  };
   if (spot === 'knees') [x, y, r] = [j.kneeN[0], j.kneeN[1], 10];
   else if (spot === 'heels') [x, y, r] = [j.ankleN[0] - 4, j.ankleN[1] - 4, 9];
   else if (spot === 'feet') [x, y, r] = [j.ankleN[0] + 6, j.ankleN[1] - 3, 12];
   else if (spot === 'shoulders') [x, y, r] = [j.shoulder[0], j.shoulder[1], 10];
   else if (spot === 'elbows') [x, y, r] = [j.elbowN[0], j.elbowN[1], 9];
   else if (spot === 'hands') [x, y, r] = [j.wristN[0], j.wristN[1], 11];
-  else if (spot === 'lowerBack') along(18, -9);
-  else if (spot === 'upperBack') along(42, -9);
-  else if (spot === 'torso') {
-    along(30, 0);
-    r = 16;
-  } else if (spot === 'chest') along(42, 8);
+  else if (spot === 'head') [x, y, r] = [j.head[0], j.head[1], 13];
+  else if (spot === 'farFoot') [x, y, r] = [j.ankleF[0] + 4, j.ankleF[1] - 3, 12];
+  else if (spot === 'farKnee') [x, y, r] = [j.kneeF[0], j.kneeF[1], 10];
+  else {
+    const at =
+      spot === 'lowerBack' ? [18, -9] : spot === 'upperBack' ? [42, -9] : spot === 'chest' ? [42, 8] : spot === 'torso' ? [30, 0] : [0, 0];
+    x = j.hip[0] + (j.spine[0] * at[0]! + j.front[0] * at[1]!) * s;
+    y = j.hip[1] + (j.spine[1] * at[0]! + j.front[1] * at[1]!) * s;
+    if (spot === 'torso') r = 16;
+  }
   return circle(x, y, r * s);
 }
 
+export type DrawOptions = {
+  fault?: Fault | null;
+  focus?: MuscleFocus | null;
+  /** Barbell: plates per side, heaviest first. Dumbbells: [kg per dumbbell]. */
+  plates?: readonly number[] | null;
+  /** Leave the weights out: the movement on its own. */
+  bare?: boolean;
+};
+
 /** Every layer's SVG path for one frame, plus how hard the rep is working right now. */
-export function drawFigure(
-  move: DemoMove,
-  build: Build,
-  phase: number,
-  fault?: Fault | null,
-  focus?: MuscleFocus | null,
-): FigureFrame {
+export function drawFigure(move: DemoMove, build: Build, phase: number, opts?: DrawOptions | null): FigureFrame {
   'worklet';
+  const fault = opts?.fault ?? null;
+  const f = opts?.focus ?? {};
+  const loaded = opts?.plates ?? [];
   const j = solveJoints(move, build, phase, fault);
   const b = build;
   const s = b.scale;
-  const f = focus ?? {};
+  const hs = b.head / 11;
 
   let farProp = '';
   let nearProp = '';
-  if (move.hold === 'dumbbells') {
-    nearProp = plate(j.wristN[0], j.wristN[1]);
-    farProp = plate(j.wristF[0], j.wristF[1]);
-  } else if (move.hold === 'goblet') {
+  let plates: string[] = [];
+  const hold = opts?.bare ? undefined : move.hold;
+  if (hold === 'dumbbells') {
+    const kg = loaded[0] ?? 8;
+    nearProp = plate(j.wristN[0], j.wristN[1], kg);
+    farProp = plate(j.wristF[0], j.wristF[1], kg);
+  } else if (hold === 'dumbbell') {
+    nearProp = plate(j.wristN[0], j.wristN[1], loaded[0] ?? 10);
+  } else if (hold === 'goblet') {
     nearProp = goblet(j.wristN[0] + 2, j.wristN[1]);
+  } else if (hold === 'barbell') {
+    plates = plateDiscs(j.wristN[0], j.wristN[1], loaded);
+  } else if (hold === 'backBar') {
+    // High-bar position: across the upper back, just below the neck.
+    plates = plateDiscs(
+      j.shoulder[0] - j.front[0] * 7 * s + j.spine[0] * s,
+      j.shoulder[1] - j.front[1] * 7 * s + j.spine[1] * s,
+      loaded,
+    );
   }
 
-  const back: Vec = [-j.headDir[1], j.headDir[0]];
-  const hr = b.head;
-  // Head with a nose, so the way it faces is clear.
-  const head =
-    circle(j.head[0], j.head[1], hr) +
-    capsule(
-      j.head[0] + j.front[0] * hr * 0.7 - j.headDir[0] * 1,
-      j.head[1] + j.front[1] * hr * 0.7 - j.headDir[1] * 1,
-      j.head[0] + j.front[0] * (hr + 1.6) - j.headDir[0] * 2.5,
-      j.head[1] + j.front[1] * (hr + 1.6) - j.headDir[1] * 2.5,
-      2.2,
-      1.4,
-    );
-  const hair = b.bun
-    ? circle(j.head[0] + back[0] * hr * 0.95 + j.headDir[0] * hr * 0.55, j.head[1] + back[1] * hr * 0.95 + j.headDir[1] * hr * 0.55, hr * 0.42)
-    : '';
+  // Face and hair, drawn in the head's own frame.
+  const ux = j.headDir[1];
+  const uy = -j.headDir[0];
+  const faceU: Vec = [ux, uy];
+  const centre = j.head;
+  const eye = headPoint(j, hs, 6.6, 1.6);
+  const browA = headPoint(j, hs, 4.4, 4.2);
+  const browB = headPoint(j, hs, 8.6, 4);
+  const noseA = headPoint(j, hs, 9.6, 0);
+  const noseB = headPoint(j, hs, 12.2, -2.6);
+  const earP = headPoint(j, hs, -1.6, 0);
+  const puff = headPoint(j, hs, -9.5, 9.5);
+  const head = blob(HEAD, centre[0], centre[1], faceU, j.headDir, hs) + capsule(noseA[0], noseA[1], noseB[0], noseB[1], 2.3 * hs, 1.3 * hs);
+  const hairTop = blob(b.hair === 'puff' ? PUFF_LINE : FADE, centre[0], centre[1], faceU, j.headDir, hs);
 
   const lowest = Math.min(j.ankleN[1], j.ankleF[1], j.hip[1]);
   const shadowW = 44 * s + Math.abs(j.shoulder[0] - j.ankleN[0]) * 0.4;
   const shadowX = (j.hip[0] + j.ankleN[0]) / 2;
 
-  const torso =
-    blob(b.torsoShape, j.hip[0], j.hip[1], j.front, j.spine, s, j.round) +
-    capsule(j.shoulder[0], j.shoulder[1], j.neckTop[0], j.neckTop[1], b.neck * s, b.neck * s * 0.9);
-
   return {
     effort: j.effort,
+    plates,
     d: {
       shadow: lowest > 30 ? '' : ellipse(shadowX, 0, shadowW, 5),
-      mat: move.mat ? rect(move.mat[0] * s, 0, move.mat[1] * s, 1.6) : '',
+      scene: scenery(move.scene, move.mat, s),
       farProp,
       farArm: arm(j.shoulderF, j.elbowF, j.wristF, b),
-      farLeg: leg(j.hipF, j.kneeF, j.ankleF, j.toeF, b),
+      farSleeve: sleeve(j.shoulderF, j.elbowF, b),
+      farLeg: leg(j.hipF, j.kneeF, j.ankleF, b),
+      farLegCover: legCover(j.hipF, j.kneeF, j.ankleF, b),
+      farShoe: shoe(j.ankleF[0], j.ankleF[1], j.toeF, s),
+      farSole: sole(j.ankleF[0], j.ankleF[1], j.toeF, s),
       farMuscle:
         limbMuscles(1, f, j.hipF, j.kneeF, j.ankleF, j.shoulderF, j.elbowF, j.wristF, b) +
         limbMuscles(2, f, j.hipF, j.kneeF, j.ankleF, j.shoulderF, j.elbowF, j.wristF, b),
-      hair,
-      torso,
+      bun: b.hair === 'puff' ? circle(puff[0], puff[1], 7.2 * hs) : '',
+      neck: capsule(j.shoulder[0], j.shoulder[1], j.neckTop[0], j.neckTop[1], b.neck * s, b.neck * s * 0.92),
+      torso: blob(b.torsoShape, j.hip[0], j.hip[1], j.front, j.spine, s, j.round),
+      hips: blob(b.hipsShape, j.hip[0], j.hip[1], j.front, j.spine, s, j.round),
       torsoSupport: torsoMuscles(2, f, j, s),
       torsoMain: torsoMuscles(1, f, j, s),
       head,
-      nearLeg: leg(j.hip, j.kneeN, j.ankleN, j.toeN, b),
+      ear: circle(earP[0], earP[1], 2.5 * hs),
+      face: circle(eye[0], eye[1], 1.15 * hs) + capsule(browA[0], browA[1], browB[0], browB[1], 0.75 * hs, 0.6 * hs),
+      hairTop,
+      nearLeg: leg(j.hip, j.kneeN, j.ankleN, b),
+      nearLegCover: legCover(j.hip, j.kneeN, j.ankleN, b),
+      nearShoe: shoe(j.ankleN[0], j.ankleN[1], j.toeN, s),
+      nearSole: sole(j.ankleN[0], j.ankleN[1], j.toeN, s),
       nearArm: arm(j.shoulder, j.elbowN, j.wristN, b),
+      nearSleeve: sleeve(j.shoulder, j.elbowN, b),
       shine: shine(j, b),
       limbSupport: limbMuscles(2, f, j.hip, j.kneeN, j.ankleN, j.shoulder, j.elbowN, j.wristN, b),
       limbMain: limbMuscles(1, f, j.hip, j.kneeN, j.ankleN, j.shoulder, j.elbowN, j.wristN, b),
@@ -750,13 +987,280 @@ export function drawGhost(move: DemoMove, build: Build, phase: number): string {
   const j = solveJoints(move, build, phase, null);
   const b = build;
   const s = b.scale;
+  const hs = b.head / 11;
+  const faceU: Vec = [j.headDir[1], -j.headDir[0]];
   return (
     blob(b.torsoShape, j.hip[0], j.hip[1], j.front, j.spine, s) +
     capsule(j.shoulder[0], j.shoulder[1], j.neckTop[0], j.neckTop[1], b.neck * s, b.neck * s) +
-    circle(j.head[0], j.head[1], b.head) +
-    leg(j.hip, j.kneeN, j.ankleN, j.toeN, b) +
+    blob(HEAD, j.head[0], j.head[1], faceU, j.headDir, hs) +
+    leg(j.hip, j.kneeN, j.ankleN, b) +
+    shoe(j.ankleN[0], j.ankleN[1], j.toeN, s) +
     arm(j.shoulder, j.elbowN, j.wristN, b)
   );
+}
+
+/** The area the figure moves through (world units), for framing the view. */
+export function moveBounds(move: DemoMove, build: Build, fault?: Fault | null, plates?: readonly number[] | null) {
+  let x0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  const barbell = move.hold === 'barbell' || move.hold === 'backBar';
+  const plateR = barbell ? (plates && plates.length ? plateRadius(plates[0]!) : 3) : 0;
+  for (let i = 0; i < 24; i++) {
+    const phase = i / 24;
+    for (const fl of fault ? [null, fault] : [null]) {
+      const j = solveJoints(move, build, phase, fl);
+      const pts = [j.hip, j.shoulder, j.head, j.kneeN, j.ankleN, j.kneeF, j.ankleF, j.elbowN, j.wristN, j.elbowF, j.wristF];
+      for (const p of pts) {
+        x0 = Math.min(x0, p[0]);
+        x1 = Math.max(x1, p[0]);
+        y1 = Math.max(y1, p[1]);
+      }
+      y1 = Math.max(y1, j.head[1] + build.head + 4);
+      if (barbell) {
+        const c = move.hold === 'barbell' ? j.wristN : j.shoulder;
+        x0 = Math.min(x0, c[0] - plateR - 8);
+        x1 = Math.max(x1, c[0] + plateR);
+        y1 = Math.max(y1, c[1] + plateR);
+      }
+    }
+  }
+  for (const it of move.scene ?? []) {
+    if ('box' in it) {
+      x0 = Math.min(x0, it.box[0] * build.scale);
+      x1 = Math.max(x1, it.box[1] * build.scale);
+    } else if ('bar' in it) {
+      y1 = Math.max(y1, it.bar[1] * build.scale + 6);
+    }
+  }
+  if (move.mat) {
+    x0 = Math.min(x0, move.mat[0] * build.scale);
+    x1 = Math.max(x1, move.mat[1] * build.scale);
+  }
+  const pad = 20;
+  return { x0: x0 - pad, x1: x1 + pad, y0: -8, y1: y1 + 6 };
+}
+
+/** The path the most-travelled joint draws over one rep: a guide to the movement. */
+export function motionTrail(move: DemoMove, build: Build): string {
+  const steps = 48;
+  const keys = ['hip', 'shoulder', 'wristN', 'kneeN', 'ankleN'] as const;
+  const samples = Array.from({ length: steps + 1 }, (_, i) => solveJoints(move, build, i / steps));
+  let best: (typeof keys)[number] = 'hip';
+  let bestLen = -1;
+  for (const k of keys) {
+    let len = 0;
+    for (let i = 1; i < samples.length; i++) {
+      const a = samples[i - 1]![k];
+      const c = samples[i]![k];
+      len += Math.hypot(c[0] - a[0], c[1] - a[1]);
+    }
+    if (len > bestLen) {
+      bestLen = len;
+      best = k;
+    }
+  }
+  if (bestLen < 8) return '';
+  // Whole-body moves read best by the hips' path; arm moves by the hands'.
+  let hipLen = 0;
+  for (let i = 1; i < samples.length; i++) {
+    hipLen += Math.hypot(samples[i]!.hip[0] - samples[i - 1]!.hip[0], samples[i]!.hip[1] - samples[i - 1]!.hip[1]);
+  }
+  if (hipLen >= 25) best = 'hip';
+  return samples.map((j, i) => `${i === 0 ? 'M' : 'L'}${pt(j[best][0], j[best][1])}`).join('');
+}
+
+// ---------------------------------------------------------------- front view
+
+/** Face-on keyframes, for moves that happen side to side (jumping jacks, lateral raises). */
+export type FrontFrame = {
+  at: number;
+  e?: number;
+  /** Hip height. */
+  hip: number;
+  /** Half the distance between the feet. */
+  feet: number;
+  /** Arm angle out from the side: 0 hanging, 90 level with the shoulders, 180 overhead. */
+  arm: number;
+  /** Elbow bend, degrees. */
+  elbow?: number;
+  /** Shoulders hitched up toward the ears, cm. */
+  shrug?: number;
+};
+
+export type FrontMove = {
+  duration: number;
+  frames: readonly FrontFrame[];
+  hold?: 'dumbbells';
+};
+
+export type FrontFault = {
+  flag: 'feet' | 'knees' | 'hands' | 'shoulders' | 'hips';
+  hip?: number;
+  arm?: number;
+  shrug?: number;
+  depth?: number;
+  speed?: number;
+  when?: 'effort' | 'mid' | 'always';
+};
+
+type FrontPose = { hip: number; feet: number; arm: number; elbow: number; shrug: number; effort: number };
+
+export function sampleFront(move: FrontMove, phase: number, fault?: FrontFault | null): FrontPose {
+  'worklet';
+  const frames = move.frames;
+  const p = phase - Math.floor(phase);
+  let i = frames.length - 1;
+  for (let k = 0; k < frames.length - 1; k++) {
+    if (p < frames[k + 1]!.at) {
+      i = k;
+      break;
+    }
+  }
+  const a = frames[i]!;
+  const b = frames[(i + 1) % frames.length]!;
+  const end = i + 1 < frames.length ? b.at : 1;
+  const u = ease(end > a.at ? (p - a.at) / (end - a.at) : 0);
+  const rest = frames[0]!;
+  let pose: FrontPose = {
+    hip: lerp(a.hip, b.hip, u),
+    feet: lerp(a.feet, b.feet, u),
+    arm: lerp(a.arm, b.arm, u),
+    elbow: lerp(a.elbow ?? 0, b.elbow ?? 0, u),
+    shrug: lerp(a.shrug ?? 0, b.shrug ?? 0, u),
+    effort: lerp(a.e ?? 0, b.e ?? 0, u),
+  };
+  if (!fault) return pose;
+  if (fault.depth !== undefined) {
+    const d = fault.depth;
+    pose = {
+      hip: lerp(rest.hip, pose.hip, d),
+      feet: lerp(rest.feet, pose.feet, d),
+      arm: lerp(rest.arm, pose.arm, d),
+      elbow: lerp(rest.elbow ?? 0, pose.elbow, d),
+      shrug: lerp(rest.shrug ?? 0, pose.shrug, d),
+      effort: pose.effort,
+    };
+  }
+  const e = pose.effort;
+  const w = fault.when === 'always' ? 1 : fault.when === 'mid' ? 4 * e * (1 - e) : e;
+  pose.hip += (fault.hip ?? 0) * w;
+  pose.arm += (fault.arm ?? 0) * w;
+  pose.shrug += (fault.shrug ?? 0) * w;
+  return pose;
+}
+
+export type FrontPaths = { skin: string; top: string; bottom: string; shoes: string; hair: string; props: string; flag: string; outline: string; effort: number };
+
+/** Front-view figure, in the same human look as the side view. */
+export function drawFrontFigure(move: FrontMove, build: Build, phase: number, fault?: FrontFault | null): FrontPaths {
+  'worklet';
+  const s = build.scale;
+  const p = sampleFront(move, phase, fault);
+  const hipY = p.hip * s;
+  const torsoTop = hipY + BONES.torso * s;
+  const shoulderY = torsoTop - 3 * s + p.shrug;
+  const shoulderX = 18 * s;
+  let skin = '';
+  let bottom = '';
+  let shoes = '';
+  let props = '';
+  let flag = '';
+  for (let k = 0; k < 2; k++) {
+    const side = k === 0 ? -1 : 1;
+    // Legs: knees between hips and feet, bending out a little when the legs are short of straight.
+    const hx = side * 9 * s;
+    const fx = side * p.feet * s;
+    const ay = 7 * s;
+    const reach = Math.hypot(fx - hx, hipY - ay);
+    const bend = Math.max(0, (BONES.thigh + BONES.shin) * s - reach) * 0.5;
+    const kx = (hx + fx) / 2 + side * bend;
+    const ky = (hipY + ay) / 2;
+    const legD =
+      capsule(hx, hipY, kx, ky, build.thigh[0] * s, build.thigh[1] * s) +
+      capsule(kx, ky, fx, ay, build.shin[0] * s, build.shin[1] * s);
+    if (build.legCover >= 1) bottom += legD;
+    else {
+      skin += legD;
+      bottom += band([hx, hipY], [kx, ky], build.thigh[0] * s + 1.3, build.thigh[1] * s + 1.3, 0, build.legCover * 2, 0, 1);
+    }
+    shoes += capsule(fx - side * 1, 3.5 * s, fx + side * 5 * s, 3.5 * s, 4 * s, 3.5 * s);
+    // Arms: out to the side; the elbow bends upward.
+    const a = p.arm * DEG;
+    const sx = side * shoulderX;
+    const ex = sx + side * Math.sin(a) * BONES.upperArm * s;
+    const ey = shoulderY - Math.cos(a) * BONES.upperArm * s;
+    const fa = (p.arm + p.elbow) * DEG;
+    const wx = ex + side * Math.sin(fa) * BONES.forearm * s;
+    const wy = ey - Math.cos(fa) * BONES.forearm * s;
+    skin +=
+      capsule(sx, shoulderY, ex, ey, build.upperArm[0] * s, build.upperArm[1] * s) +
+      capsule(ex, ey, wx, wy, build.forearm[0] * s, build.forearm[1] * s) +
+      circle(wx, wy, build.hand * s);
+    if (move.hold === 'dumbbells') {
+      props += rect(wx - 7, wy - 1.6, wx + 7, wy + 1.6) + rect(wx - 9.5, wy - 5.5, wx - 6, wy + 5.5) + rect(wx + 6, wy - 5.5, wx + 9.5, wy + 5.5);
+    }
+    if (fault) {
+      if (fault.flag === 'hands') flag += circle(wx, wy, 9);
+      else if (fault.flag === 'knees') flag += circle(kx, ky, 9);
+      else if (fault.flag === 'feet') flag += circle(fx, 5, 10);
+      else if (fault.flag === 'shoulders') flag += circle(sx, shoulderY, 9);
+    }
+  }
+  if (fault && fault.flag === 'hips') flag = circle(0, hipY, 14);
+  const headY = torsoTop + 8 * s + build.head * 0.95;
+  skin += capsule(0, shoulderY - 2, 0, torsoTop + 8 * s, build.neck * s, build.neck * s) + ellipse(0, headY, build.head * 0.88, build.head);
+  const top = blob(
+    [
+      [-15, 2],
+      [15, 2],
+      [16, 28],
+      [19, 46],
+      [10, 51.5],
+      [-10, 51.5],
+      [-19, 46],
+      [-16, 28],
+    ],
+    0,
+    hipY,
+    [1, 0],
+    [0, 1],
+    s,
+  );
+  bottom += blob(
+    [
+      [-15.5, -6],
+      [15.5, -6],
+      [16, 8],
+      [-16, 8],
+    ],
+    0,
+    hipY,
+    [1, 0],
+    [0, 1],
+    s,
+  );
+  const hair =
+    build.hair === 'puff'
+      ? ellipse(0, headY + build.head * 0.55, build.head * 0.95, build.head * 0.6) + circle(0, headY + build.head * 1.25, build.head * 0.62)
+      : ellipse(0, headY + build.head * 0.6, build.head * 0.92, build.head * 0.5);
+  return { skin, top, bottom, shoes, hair, props, flag, outline: skin + top + bottom, effort: p.effort };
+}
+
+export function frontBounds(move: FrontMove, build: Build) {
+  let x = 30;
+  let y1 = 0;
+  const reach = (BONES.upperArm + BONES.forearm) * build.scale;
+  for (let i = 0; i < 24; i++) {
+    const p = sampleFront(move, i / 24);
+    x = Math.max(x, p.feet * build.scale + 10, 18 * build.scale + Math.sin(p.arm * DEG) * reach + 8);
+    y1 = Math.max(
+      y1,
+      (p.hip + BONES.torso + 8) * build.scale + build.head * 2.5,
+      (p.hip + BONES.torso) * build.scale - Math.cos(p.arm * DEG) * reach + 8,
+    );
+  }
+  return { x0: -x - 16, x1: x + 16, y0: -8, y1: y1 + 6 };
 }
 
 /**
@@ -771,7 +1275,8 @@ export function drawFront(effort: number, cave: boolean): { body: string; flag: 
   const kneeX = cave ? lerp(15, 5, e) : lerp(15, 19, e);
   const torsoTop = hipY + 50;
   let body = '';
-  for (const side of [-1, 1]) {
+  for (let k = 0; k < 2; k++) {
+    const side = k === 0 ? -1 : 1;
     body += capsule(side * 9, hipY, side * kneeX, kneeY, 8, 6);
     body += capsule(side * kneeX, kneeY, side * 17, 9, 5.6, 4);
     body += capsule(side * 17, 9, side * 21, 2.5, 4.5, 4.5);
@@ -797,53 +1302,4 @@ export function drawFront(effort: number, cave: boolean): { body: string; flag: 
   body += circle(0, torsoTop + 16, 11);
   const flag = cave ? circle(-kneeX, kneeY, 9) + circle(kneeX, kneeY, 9) : '';
   return { body, flag };
-}
-
-/** The area the figure moves through (world units), for framing the view. */
-export function moveBounds(move: DemoMove, build: Build, fault?: Fault | null): { x0: number; x1: number; y0: number; y1: number } {
-  let x0 = Infinity;
-  let x1 = -Infinity;
-  let y1 = -Infinity;
-  for (let i = 0; i < 24; i++) {
-    const phase = i / 24;
-    for (const fl of fault ? [null, fault] : [null]) {
-      const j = solveJoints(move, build, phase, fl);
-      const pts = [j.hip, j.shoulder, j.head, j.kneeN, j.ankleN, j.kneeF, j.ankleF, j.elbowN, j.wristN, j.elbowF, j.wristF];
-      for (const p of pts) {
-        x0 = Math.min(x0, p[0]);
-        x1 = Math.max(x1, p[0]);
-        y1 = Math.max(y1, p[1]);
-      }
-      y1 = Math.max(y1, j.head[1] + build.head + 2);
-    }
-  }
-  if (move.mat) {
-    x0 = Math.min(x0, move.mat[0] * build.scale);
-    x1 = Math.max(x1, move.mat[1] * build.scale);
-  }
-  const pad = 22;
-  return { x0: x0 - pad, x1: x1 + pad, y0: -8, y1: y1 + 8 };
-}
-
-/** The path the most-travelled joint draws over one rep: a guide to the movement. */
-export function motionTrail(move: DemoMove, build: Build): string {
-  const steps = 48;
-  const keys = ['hip', 'shoulder', 'wristN', 'kneeN', 'ankleN'] as const;
-  const samples = Array.from({ length: steps + 1 }, (_, i) => solveJoints(move, build, i / steps));
-  let best: (typeof keys)[number] = 'hip';
-  let bestLen = -1;
-  for (const k of keys) {
-    let len = 0;
-    for (let i = 1; i < samples.length; i++) {
-      const a = samples[i - 1]![k];
-      const c = samples[i]![k];
-      len += Math.hypot(c[0] - a[0], c[1] - a[1]);
-    }
-    if (len > bestLen) {
-      bestLen = len;
-      best = k;
-    }
-  }
-  if (bestLen < 8) return '';
-  return samples.map((j, i) => `${i === 0 ? 'M' : 'L'}${pt(j[best][0], j[best][1])}`).join('');
 }
