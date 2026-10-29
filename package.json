@@ -68,7 +68,9 @@
     "i18n:sync": "tsx scripts/sync-locales.ts",
     "test:rls": "node scripts/test-rls.mjs",
     "check": "npm run typecheck && npm run lint && npm test",
-    "demo:sheet": "tsx scripts/demo-sheet.ts"
+    "demo:sheet": "tsx scripts/demo-sheet.ts",
+    "build:web": "expo export -p web && node scripts/prepare-web-deploy.mjs",
+    "deploy:web": "npm run build:web && npx vercel@latest deploy dist --prod"
   },
   "jest": {
     "preset": "jest-expo",
