@@ -27,7 +27,6 @@ const wasm = existsSync(wasmDir) && readdirSync(wasmDir).find((f) => f.endsWith(
 if (wasm) copyFileSync(`${wasmDir}/${wasm}`, 'dist/_expo/static/js/web/wa-sqlite.wasm');
 
 const config = {
-  cleanUrls: true,
   // Every route is the app; real files (bundles, wasm, assets) are served first.
   rewrites: [{ source: '/(.*)', destination: '/index.html' }],
   headers: [
