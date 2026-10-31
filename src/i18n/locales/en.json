@@ -565,7 +565,16 @@
     "play": "Play the demo",
     "pause": "Pause the demo",
     "slowMotion": "Slow motion",
-    "normalSpeed": "Normal speed"
+    "normalSpeed": "Normal speed",
+    "view360": "Turn on the 360° view: drag to walk around the coach",
+    "view360Off": "Back to the side view",
+    "spin": "Spin around the coach",
+    "stopSpin": "Stop spinning",
+    "views": {
+      "side": "Side",
+      "front": "Front",
+      "back": "Back"
+    }
   },
   "muscles": {
     "title": "Muscles worked",

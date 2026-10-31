@@ -565,7 +565,16 @@
     "play": "",
     "pause": "",
     "slowMotion": "",
-    "normalSpeed": ""
+    "normalSpeed": "",
+    "view360": "",
+    "view360Off": "",
+    "spin": "",
+    "stopSpin": "",
+    "views": {
+      "side": "",
+      "front": "",
+      "back": ""
+    }
   },
   "muscles": {
     "title": "",

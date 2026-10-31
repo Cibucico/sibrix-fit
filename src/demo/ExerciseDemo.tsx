@@ -15,6 +15,7 @@ import Svg, { Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'rea
 
 import { BUILDS, type DemoGender, OUTFITS, type Shade, STUDIO } from './characters';
 import type { Demo } from './moves';
+import { bounds3D, drawFigure3D, type Frame3D, type Layer3D, LAYERS_3D } from './rig3d';
 import {
   BAR_KG,
   type Build,
@@ -176,6 +177,8 @@ type Props = {
   playing?: boolean;
   /** Playback speed (0.5 = half speed, to study the movement). */
   speed?: number;
+  /** 360° view: the camera angle around the coach, degrees (null = classic side view). */
+  yaw?: SharedValue<number> | null;
 };
 
 /** A coach performing the move on a loop, drawn as vectors (works offline, no video data). */
@@ -189,7 +192,23 @@ export const ExerciseDemo = memo(function ExerciseDemo({
   weights = true,
   playing = true,
   speed = 1,
+  yaw = null,
 }: Props) {
+  if (yaw && demo.kind === 'side') {
+    const fault = mistake === null ? null : (demo.faults[mistake] ?? null);
+    return (
+      <TurntableDemo
+        move={demo.move}
+        gender={gender}
+        fault={fault}
+        barPlates={plates}
+        weights={weights}
+        playing={playing}
+        speed={speed}
+        yaw={yaw}
+      />
+    );
+  }
   if (demo.kind === 'front') {
     const fault = mistake === null ? null : (demo.faults[mistake] ?? null);
     return <FrontDemo move={demo.move} gender={gender} fault={fault} playing={playing} speed={speed} />;
@@ -389,6 +408,78 @@ function FrontLayer({ frame, part, fill, flag = false }: { frame: SharedValue<Fr
       strokeWidth={flag ? 2.2 : undefined}
     />
   );
+}
+
+const LAYER_FILL_3D: Record<Layer3D, (id: string, gender: DemoGender) => string> = {
+  shadow: (id) => g(id, 'shadow'),
+  bar: () => '#C9CED6',
+  backSkin: (id) => g(id, 'skinFar'),
+  backCover: (id) => g(id, 'bottomFar'),
+  backShoe: (id) => g(id, 'shoeFar'),
+  hips: (id) => g(id, 'bottom'),
+  torso: (id) => g(id, 'top'),
+  neck: (id) => g(id, 'skin'),
+  head: (id) => g(id, 'skin'),
+  hair: (_id, gender) => OUTFITS[gender].hair,
+  face: (_id, gender) => OUTFITS[gender].features,
+  frontSkin: (id) => g(id, 'skin'),
+  frontCover: (id) => g(id, 'bottom'),
+  frontShoe: (id) => g(id, 'shoe'),
+};
+
+/** The coach on a turntable: drag (or use the presets) to walk around the movement. */
+function TurntableDemo({
+  move: loadedMove,
+  gender,
+  fault,
+  barPlates,
+  weights,
+  playing,
+  speed,
+  yaw,
+}: {
+  move: DemoMove;
+  gender: DemoGender;
+  fault: Fault | null;
+  barPlates: readonly number[] | null;
+  weights: boolean;
+  playing: boolean;
+  speed: number;
+  yaw: SharedValue<number>;
+}) {
+  const build = BUILDS[gender];
+  const id = useSvgId();
+  const move = useMemo(() => (weights ? loadedMove : withoutWeights(loadedMove)), [weights, loadedMove]);
+  const barbell = weights && (move.hold === 'barbell' || move.hold === 'backBar');
+  const plates = useMemo(() => (barbell ? (barPlates ?? platesFor(60)) : []), [barbell, barPlates]);
+  const box = useMemo(() => bounds3D(move, build, barbell), [move, build, barbell]);
+  const phase = usePhase(move.duration / (fault?.speed ?? 1) / speed, playing);
+  const frame = useDerivedValue(() => drawFigure3D(move, build, phase.get(), yaw.get(), { fault, plates, weights }));
+  return (
+    <View style={styles.fill}>
+      <Svg width="100%" height="100%" viewBox={`${box.x0} ${-box.y1} ${box.x1 - box.x0} ${box.y1 - box.y0}`} preserveAspectRatio="xMidYMax meet">
+        <Backdrop box={box} gender={gender} id={id} />
+        {barbell ? Array.from({ length: MAX_PLATES * 2 }, (_, i) => <Plate3D key={`b${i}`} frame={frame} index={i} front={false} color={plateColor(plates[i % MAX_PLATES] ?? 0)} />) : null}
+        {LAYERS_3D.map((k) => (
+          <Layer3DPath key={k} frame={frame} name={k} fill={LAYER_FILL_3D[k](id, gender)} />
+        ))}
+        {barbell ? Array.from({ length: MAX_PLATES * 2 }, (_, i) => <Plate3D key={`f${i}`} frame={frame} index={i} front color={plateColor(plates[i % MAX_PLATES] ?? 0)} />) : null}
+      </Svg>
+    </View>
+  );
+}
+
+function Layer3DPath({ frame, name, fill }: { frame: SharedValue<Frame3D>; name: Layer3D; fill: string }) {
+  const animatedProps = useAnimatedProps(() => ({ d: frame.get().d[name] || EMPTY }));
+  return <AnimatedPath animatedProps={animatedProps} fill={fill} fillOpacity={name === 'shadow' ? 0.5 : 1} />;
+}
+
+function Plate3D({ frame, index, front, color }: { frame: SharedValue<Frame3D>; index: number; front: boolean; color: string }) {
+  const animatedProps = useAnimatedProps(() => {
+    const f = frame.get();
+    return { d: (front ? f.frontPlates : f.backPlates)[index] || EMPTY };
+  });
+  return <AnimatedPath animatedProps={animatedProps} fill={color} stroke="#0B0D10" strokeWidth={0.7} />;
 }
 
 /** One frame, no animation: cheap enough for every row of a list. */
