@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo } from 'react';
+import { memo, useEffect, useId, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -48,38 +48,44 @@ const EMPTY = 'M0 0';
 
 type Paint = { fill: string; glow?: readonly [number, number]; opacity?: number };
 
-const g = (gender: DemoGender, name: string) => `url(#sf-${gender}-${name})`;
+/** Gradient fill reference. Each drawing has its own id prefix: on web, hidden screens stay
+ * mounted, and a shared id defined inside a hidden SVG paints nothing. */
+const g = (id: string, name: string) => `url(#${id}-${name})`;
+
+function useSvgId() {
+  return `sf${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+}
 
 /** How each layer is painted for a coach. Muscle layers glow brighter as the rep works harder. */
-function paintFor(gender: DemoGender): Record<LayerKey, Paint> {
+function paintFor(gender: DemoGender, id: string): Record<LayerKey, Paint> {
   const o = OUTFITS[gender];
   return {
-    shadow: { fill: 'url(#sf-shadow)' },
+    shadow: { fill: g(id, 'shadow') },
     scene: { fill: STUDIO.scene },
     farProp: { fill: STUDIO.prop },
-    farArm: { fill: g(gender, 'skinFar') },
-    farSleeve: { fill: g(gender, 'topFar') },
-    farLeg: { fill: g(gender, 'skinFar') },
-    farLegCover: { fill: g(gender, 'bottomFar') },
-    farShoe: { fill: 'url(#sf-shoeFar)' },
+    farArm: { fill: g(id, 'skinFar') },
+    farSleeve: { fill: g(id, 'topFar') },
+    farLeg: { fill: g(id, 'skinFar') },
+    farLegCover: { fill: g(id, 'bottomFar') },
+    farShoe: { fill: g(id, 'shoeFar') },
     farSole: { fill: STUDIO.sole },
     farMuscle: { fill: STUDIO.muscleMain, glow: [0.15, 0.3] },
     bun: { fill: o.hair },
-    neck: { fill: g(gender, 'skin') },
-    torso: { fill: g(gender, 'top') },
-    hips: { fill: g(gender, 'bottom') },
+    neck: { fill: g(id, 'skin') },
+    torso: { fill: g(id, 'top') },
+    hips: { fill: g(id, 'bottom') },
     torsoSupport: { fill: STUDIO.muscleSupport, glow: [0.25, 0.4] },
     torsoMain: { fill: STUDIO.muscleMain, glow: [0.3, 0.5] },
-    head: { fill: g(gender, 'skin') },
+    head: { fill: g(id, 'skin') },
     ear: { fill: o.skinFar[0] },
     face: { fill: o.features },
     hairTop: { fill: o.hair },
-    nearLeg: { fill: g(gender, 'skin') },
-    nearLegCover: { fill: g(gender, 'bottom') },
-    nearShoe: { fill: 'url(#sf-shoe)' },
+    nearLeg: { fill: g(id, 'skin') },
+    nearLegCover: { fill: g(id, 'bottom') },
+    nearShoe: { fill: g(id, 'shoe') },
     nearSole: { fill: STUDIO.sole },
-    nearArm: { fill: g(gender, 'skin') },
-    nearSleeve: { fill: g(gender, 'top') },
+    nearArm: { fill: g(id, 'skin') },
+    nearSleeve: { fill: g(id, 'top') },
     shine: { fill: STUDIO.shine, opacity: 0.22 },
     limbSupport: { fill: STUDIO.muscleSupport, glow: [0.25, 0.4] },
     limbMain: { fill: STUDIO.muscleMain, glow: [0.3, 0.5] },
@@ -88,7 +94,6 @@ function paintFor(gender: DemoGender): Record<LayerKey, Paint> {
   };
 }
 
-const PAINTS: Record<DemoGender, Record<LayerKey, Paint>> = { female: paintFor('female'), male: paintFor('male') };
 
 function plateColor(kg: number) {
   return PLATES.find((p) => p.kg === kg)?.color ?? STUDIO.propNear;
@@ -106,31 +111,31 @@ function Gradient({ id, shade }: { id: string; shade: Shade }) {
 }
 
 /** Lighting, floor and the coach's materials. */
-function Backdrop({ box, gender }: { box: Box; gender: DemoGender }) {
+function Backdrop({ box, gender, id }: { box: Box; gender: DemoGender; id: string }) {
   const w = box.x1 - box.x0;
   const h = box.y1 - box.y0;
   const o = OUTFITS[gender];
   return (
     <>
       <Defs>
-        <RadialGradient id="sf-stage" cx={(box.x0 + box.x1) / 2} cy={-box.y1 / 2} r={Math.max(w, h) * 0.75} gradientUnits="userSpaceOnUse">
+        <RadialGradient id={`${id}-stage`} cx={(box.x0 + box.x1) / 2} cy={-box.y1 / 2} r={Math.max(w, h) * 0.75} gradientUnits="userSpaceOnUse">
           <Stop offset="0" stopColor={STUDIO.stageCenter} />
           <Stop offset="1" stopColor={STUDIO.stageEdge} />
         </RadialGradient>
-        <RadialGradient id="sf-shadow" cx="0.5" cy="0.5" r="0.5">
+        <RadialGradient id={`${id}-shadow`} cx="0.5" cy="0.5" r="0.5">
           <Stop offset="0" stopColor="#000000" stopOpacity={0.55} />
           <Stop offset="1" stopColor="#000000" stopOpacity={0} />
         </RadialGradient>
-        <Gradient id={`sf-${gender}-skin`} shade={o.skin} />
-        <Gradient id={`sf-${gender}-skinFar`} shade={o.skinFar} />
-        <Gradient id={`sf-${gender}-top`} shade={o.top} />
-        <Gradient id={`sf-${gender}-topFar`} shade={o.topFar} />
-        <Gradient id={`sf-${gender}-bottom`} shade={o.bottom} />
-        <Gradient id={`sf-${gender}-bottomFar`} shade={o.bottomFar} />
-        <Gradient id="sf-shoe" shade={STUDIO.shoe} />
-        <Gradient id="sf-shoeFar" shade={STUDIO.shoeFar} />
+        <Gradient id={`${id}-skin`} shade={o.skin} />
+        <Gradient id={`${id}-skinFar`} shade={o.skinFar} />
+        <Gradient id={`${id}-top`} shade={o.top} />
+        <Gradient id={`${id}-topFar`} shade={o.topFar} />
+        <Gradient id={`${id}-bottom`} shade={o.bottom} />
+        <Gradient id={`${id}-bottomFar`} shade={o.bottomFar} />
+        <Gradient id={`${id}-shoe`} shade={STUDIO.shoe} />
+        <Gradient id={`${id}-shoeFar`} shade={STUDIO.shoeFar} />
       </Defs>
-      <Rect x={box.x0 - w} y={-box.y1 - h} width={w * 3} height={h * 3} fill="url(#sf-stage)" />
+      <Rect x={box.x0 - w} y={-box.y1 - h} width={w * 3} height={h * 3} fill={g(id, 'stage')} />
       <Rect x={box.x0 - w} y={0} width={w * 3} height={h} fill={STUDIO.floor} />
     </>
   );
@@ -221,6 +226,7 @@ function SideDemo({
   playing: boolean;
 }) {
   const build = BUILDS[gender];
+  const id = useSvgId();
   // Unloaded, some moves use natural arms instead of a grip on nothing.
   const move = useMemo(() => (weights ? loadedMove : withoutWeights(loadedMove)), [weights, loadedMove]);
   const barbell = weights && (move.hold === 'barbell' || move.hold === 'backBar');
@@ -244,13 +250,13 @@ function SideDemo({
   const phase = usePhase((move.duration * slow) / (fault?.speed ?? 1), playing);
   const frame = useDerivedValue(() => drawFigure(move, build, phase.get(), { fault, focus, plates, bare }));
   const ghost = useDerivedValue(() => (fault ? drawGhost(move, build, phase.get()) : EMPTY));
-  const paints = PAINTS[gender];
+  const paints = paintFor(gender, id);
   const box = stage.box;
 
   return (
     <View style={styles.fill}>
       <Svg width="100%" height="100%" viewBox={`${box.x0} ${-box.y1} ${box.x1 - box.x0} ${box.y1 - box.y0}`} preserveAspectRatio="xMidYMax meet">
-        <Backdrop box={box} gender={gender} />
+        <Backdrop box={box} gender={gender} id={id} />
         {stage.trail ? (
           <Path d={stage.trail} stroke={STUDIO.trail} strokeWidth={1.4} strokeDasharray="3 4" strokeOpacity={0.6} fill="none" />
         ) : null}
@@ -324,22 +330,23 @@ function FrontInset({ frame }: { frame: SharedValue<FigureFrame> }) {
 /** Moves that happen side to side, seen face-on. */
 function FrontDemo({ move, gender, fault, playing }: { move: FrontMove; gender: DemoGender; fault: FrontFault | null; playing: boolean }) {
   const build: Build = BUILDS[gender];
+  const id = useSvgId();
   const box = useMemo(() => frontBounds(move, build), [move, build]);
   const phase = usePhase(move.duration / (fault?.speed ?? 1), playing);
   const frame = useDerivedValue(() => drawFrontFigure(move, build, phase.get(), fault));
   const ghost = useDerivedValue(() => (fault ? drawFrontFigure(move, build, phase.get(), null).outline : EMPTY));
   const parts: { key: keyof FrontPaths; fill: string }[] = [
     { key: 'hair', fill: OUTFITS[gender].hair },
-    { key: 'skin', fill: g(gender, 'skin') },
-    { key: 'bottom', fill: g(gender, 'bottom') },
-    { key: 'top', fill: g(gender, 'top') },
-    { key: 'shoes', fill: 'url(#sf-shoe)' },
+    { key: 'skin', fill: g(id, 'skin') },
+    { key: 'bottom', fill: g(id, 'bottom') },
+    { key: 'top', fill: g(id, 'top') },
+    { key: 'shoes', fill: g(id, 'shoe') },
     { key: 'props', fill: STUDIO.propNear },
   ];
   return (
     <View style={styles.fill}>
       <Svg width="100%" height="100%" viewBox={`${box.x0} ${-box.y1} ${box.x1 - box.x0} ${box.y1 - box.y0}`} preserveAspectRatio="xMidYMax meet">
-        <Backdrop box={box} gender={gender} />
+        <Backdrop box={box} gender={gender} id={id} />
         {fault ? <GhostLayer d={ghost} /> : null}
         {parts.map((p) => (
           <FrontLayer key={p.key} frame={frame} part={p.key} fill={p.fill} />
@@ -369,6 +376,7 @@ function FrontLayer({ frame, part, fill, flag = false }: { frame: SharedValue<Fr
 /** One frame, no animation: cheap enough for every row of a list. */
 export const DemoStill = memo(function DemoStill({ demo, gender }: { demo: Demo; gender: DemoGender }) {
   const build = BUILDS[gender];
+  const id = useSvgId();
   const still = useMemo(() => {
     if (demo.kind === 'front') {
       const box = frontBounds(demo.move, build);
@@ -377,10 +385,10 @@ export const DemoStill = memo(function DemoStill({ demo, gender }: { demo: Demo;
         box,
         paths: [
           { d: f.hair, fill: OUTFITS[gender].hair },
-          { d: f.skin, fill: g(gender, 'skin') },
-          { d: f.bottom, fill: g(gender, 'bottom') },
-          { d: f.top, fill: g(gender, 'top') },
-          { d: f.shoes, fill: 'url(#sf-shoe)' },
+          { d: f.skin, fill: g(id, 'skin') },
+          { d: f.bottom, fill: g(id, 'bottom') },
+          { d: f.top, fill: g(id, 'top') },
+          { d: f.shoes, fill: g(id, 'shoe') },
           { d: f.props, fill: STUDIO.propNear },
         ],
       };
@@ -389,7 +397,7 @@ export const DemoStill = memo(function DemoStill({ demo, gender }: { demo: Demo;
     const plates = move.hold === 'barbell' || move.hold === 'backBar' ? platesFor(60) : [];
     const box = moveBounds(move, build, null, plates);
     const f = drawFigure(move, build, STILL_PHASE, { plates });
-    const paints = PAINTS[gender];
+    const paints = paintFor(gender, id);
     return {
       box,
       paths: [
@@ -398,11 +406,11 @@ export const DemoStill = memo(function DemoStill({ demo, gender }: { demo: Demo;
         { d: f.plates[MAX_PLATES] ?? '', fill: '#C9CED6' },
       ],
     };
-  }, [demo, build, gender]);
+  }, [demo, build, gender, id]);
   const box = still.box;
   return (
     <Svg width="100%" height="100%" viewBox={`${box.x0} ${-box.y1} ${box.x1 - box.x0} ${box.y1 - box.y0}`} preserveAspectRatio="xMidYMax meet">
-      <Backdrop box={box} gender={gender} />
+      <Backdrop box={box} gender={gender} id={id} />
       {still.paths.map((p, i) => (p.d ? <Path key={i} d={p.d} fill={p.fill} /> : null))}
     </Svg>
   );
