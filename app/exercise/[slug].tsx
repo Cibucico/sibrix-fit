@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Platform, StyleSheet, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import Animated, { FadeIn, FadeInDown, LinearTransition } from 'react-native-reanimated';
 
 import { AppText } from '../../src/components/AppText';
@@ -134,7 +134,7 @@ export default function ExerciseScreen() {
 
       <Section title={t('exercise.steps')}>
         {exercise.steps.map((step, i) => (
-          <View key={i} style={styles.step}>
+          <View key={i} style={[styles.step, styles.stepCard]}>
             <View style={styles.stepNumber}>
               <AppText variant="label" tone="onAccent">
                 {i + 1}
@@ -146,9 +146,16 @@ export default function ExerciseScreen() {
       </Section>
 
       <Section title={t('exercise.formTips')}>
-        {exercise.form_tips.map((tip, i) => (
-          <Bullet key={i} icon="checkmark-circle" color={colors.success} text={tip} />
-        ))}
+        <View style={styles.cues}>
+          {exercise.form_tips.map((tip, i) => (
+            <View key={i} style={styles.cue}>
+              <Ionicons name="checkmark-circle" size={18} color={colors.success} />
+              <AppText variant="label" style={styles.shrink}>
+                {tip}
+              </AppText>
+            </View>
+          ))}
+        </View>
       </Section>
 
       <Section title={t('exercise.mistakes')} hint={hasFaults ? t('exercise.mistakesHint') : undefined}>
@@ -331,8 +338,36 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   weightsButtonOn: { backgroundColor: colors.accent },
-  side: { flex: 1.05, gap: space.lg },
-  main: { flex: 1, gap: space.lg },
+  // minWidth 0 lets long text wrap instead of pushing the column off-screen.
+  side: {
+    flex: 1.05,
+    minWidth: 0,
+    gap: space.lg,
+    // Desktop: the coach stays in view while the instructions scroll.
+    ...(Platform.OS === 'web' ? ({ position: 'sticky', top: space.lg } as unknown as ViewStyle) : null),
+  },
+  main: { flex: 1, minWidth: 0, gap: space.lg },
+  stepCard: {
+    padding: space.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  cues: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  cue: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+    maxWidth: '100%',
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm,
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(91,227,138,0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(91,227,138,0.35)',
+  },
+  shrink: { flexShrink: 1 },
   titleBlock: { gap: space.sm },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
   tag: {

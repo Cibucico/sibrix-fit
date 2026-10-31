@@ -174,6 +174,8 @@ type Props = {
   weights?: boolean;
   /** Loop the rep (default). Off, or with reduced motion, shows one still frame. */
   playing?: boolean;
+  /** Playback speed (0.5 = half speed, to study the movement). */
+  speed?: number;
 };
 
 /** A coach performing the move on a loop, drawn as vectors (works offline, no video data). */
@@ -186,10 +188,11 @@ export const ExerciseDemo = memo(function ExerciseDemo({
   dumbbellKg = null,
   weights = true,
   playing = true,
+  speed = 1,
 }: Props) {
   if (demo.kind === 'front') {
     const fault = mistake === null ? null : (demo.faults[mistake] ?? null);
-    return <FrontDemo move={demo.move} gender={gender} fault={fault} playing={playing} />;
+    return <FrontDemo move={demo.move} gender={gender} fault={fault} playing={playing} speed={speed} />;
   }
   const fault = mistake === null ? null : (demo.faults[mistake] ?? null);
   return (
@@ -202,6 +205,7 @@ export const ExerciseDemo = memo(function ExerciseDemo({
       dumbbellKg={dumbbellKg}
       weights={weights}
       playing={playing}
+      speed={speed}
     />
   );
 });
@@ -215,6 +219,7 @@ function SideDemo({
   dumbbellKg,
   weights,
   playing,
+  speed,
 }: {
   move: DemoMove;
   gender: DemoGender;
@@ -224,6 +229,7 @@ function SideDemo({
   dumbbellKg: number | null;
   weights: boolean;
   playing: boolean;
+  speed: number;
 }) {
   const build = BUILDS[gender];
   const id = useSvgId();
@@ -247,7 +253,7 @@ function SideDemo({
 
   // Heavier bars move a little slower, like real lifting.
   const slow = barbell ? 1 + Math.min(0.5, load / 250) : 1;
-  const phase = usePhase((move.duration * slow) / (fault?.speed ?? 1), playing);
+  const phase = usePhase((move.duration * slow) / (fault?.speed ?? 1) / speed, playing);
   const frame = useDerivedValue(() => drawFigure(move, build, phase.get(), { fault, focus, plates, bare }));
   const ghost = useDerivedValue(() => (fault ? drawGhost(move, build, phase.get()) : EMPTY));
   const paints = paintFor(gender, id);
@@ -328,11 +334,23 @@ function FrontInset({ frame }: { frame: SharedValue<FigureFrame> }) {
 }
 
 /** Moves that happen side to side, seen face-on. */
-function FrontDemo({ move, gender, fault, playing }: { move: FrontMove; gender: DemoGender; fault: FrontFault | null; playing: boolean }) {
+function FrontDemo({
+  move,
+  gender,
+  fault,
+  playing,
+  speed,
+}: {
+  move: FrontMove;
+  gender: DemoGender;
+  fault: FrontFault | null;
+  playing: boolean;
+  speed: number;
+}) {
   const build: Build = BUILDS[gender];
   const id = useSvgId();
   const box = useMemo(() => frontBounds(move, build), [move, build]);
-  const phase = usePhase(move.duration / (fault?.speed ?? 1), playing);
+  const phase = usePhase(move.duration / (fault?.speed ?? 1) / speed, playing);
   const frame = useDerivedValue(() => drawFrontFigure(move, build, phase.get(), fault));
   const ghost = useDerivedValue(() => (fault ? drawFrontFigure(move, build, phase.get(), null).outline : EMPTY));
   const parts: { key: keyof FrontPaths; fill: string }[] = [

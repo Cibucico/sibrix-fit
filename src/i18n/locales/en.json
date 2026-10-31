@@ -325,7 +325,8 @@
     "watchMistake": "Plays this mistake on the coach",
     "hideMistake": "Stops the mistake demo",
     "watch": "Watch",
-    "hide": "Hide"
+    "hide": "Hide",
+    "stepOf": "Step {{n}}"
   },
   "learn": {
     "title": "Learn",
@@ -560,7 +561,11 @@
     "playVideo": "Play video",
     "videoLabel": "Video of {{name}}",
     "faultLegend": "Red marks the mistake. The green outline is good form.",
-    "faultLegendFront": "Seen from the front: the knees cave in (red). The green outline tracks over the toes."
+    "faultLegendFront": "Seen from the front: the knees cave in (red). The green outline tracks over the toes.",
+    "play": "Play the demo",
+    "pause": "Pause the demo",
+    "slowMotion": "Slow motion",
+    "normalSpeed": "Normal speed"
   },
   "muscles": {
     "title": "Muscles worked",

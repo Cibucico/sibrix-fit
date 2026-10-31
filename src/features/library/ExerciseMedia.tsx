@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
@@ -65,6 +65,8 @@ export function ExerciseMedia({
   const demo = demoFor(slug);
   const focus = useMemo(() => figureFocus(muscles), [muscles]);
   const fault = mistake !== null;
+  const [playing, setPlaying] = useState(true);
+  const [slow, setSlow] = useState(false);
 
   if (videoUrl && !fault) {
     return <ExerciseVideo url={videoUrl} name={name} height={height} />;
@@ -87,7 +89,34 @@ export function ExerciseMedia({
           plates={plates}
           dumbbellKg={dumbbellKg}
           weights={weights}
+          playing={playing}
+          speed={slow ? 0.5 : 1}
         />
+        <View style={styles.stageBar}>
+          <StageButton
+            icon={playing ? 'pause' : 'play'}
+            label={playing ? t('demo.pause') : t('demo.play')}
+            onPress={() => setPlaying((p) => !p)}
+          />
+          <StageButton
+            text={slow ? '0.5×' : '1×'}
+            label={slow ? t('demo.normalSpeed') : t('demo.slowMotion')}
+            onPress={() => setSlow((v) => !v)}
+            active={slow}
+          />
+        </View>
+        {fault ? null : (
+          <View style={styles.legendOverlay} importantForAccessibility="no-hide-descendants">
+            <View style={[styles.dot, { backgroundColor: STUDIO.muscleMain }]} />
+            <AppText variant="caption" tone="muted">
+              {t('muscles.level3')}
+            </AppText>
+            <View style={[styles.dot, { backgroundColor: STUDIO.muscleSupport }]} />
+            <AppText variant="caption" tone="muted">
+              {t('muscles.level2')}
+            </AppText>
+          </View>
+        )}
       </View>
       {showControls ? (
         <View style={styles.controls}>
@@ -112,19 +141,39 @@ export function ExerciseMedia({
               );
             })}
           </View>
-          <View style={styles.legend} importantForAccessibility="no-hide-descendants">
-            <View style={[styles.dot, { backgroundColor: STUDIO.muscleMain }]} />
-            <AppText variant="caption" tone="muted">
-              {t('muscles.level3')}
-            </AppText>
-            <View style={[styles.dot, { backgroundColor: STUDIO.muscleSupport }]} />
-            <AppText variant="caption" tone="muted">
-              {t('muscles.level2')}
-            </AppText>
-          </View>
         </View>
       ) : null}
     </View>
+  );
+}
+
+function StageButton({
+  icon,
+  text,
+  label,
+  onPress,
+  active = false,
+}: {
+  icon?: 'play' | 'pause';
+  text?: string;
+  label: string;
+  onPress: () => void;
+  active?: boolean;
+}) {
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={[styles.stageButton, active && styles.stageButtonOn]}
+    >
+      {icon ? <Ionicons name={icon} size={18} color={active ? colors.onAccent : colors.text} /> : null}
+      {text ? (
+        <AppText variant="label" tone={active ? 'onAccent' : 'default'}>
+          {text}
+        </AppText>
+      ) : null}
+    </PressableScale>
   );
 }
 
@@ -186,6 +235,31 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   optionOn: { backgroundColor: colors.accent },
+  stageBar: { position: 'absolute', top: space.sm, right: space.sm, flexDirection: 'row', gap: space.xs },
+  stageButton: {
+    minWidth: touch.minTarget,
+    height: touch.minTarget,
+    paddingHorizontal: space.sm,
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(11,13,16,0.72)',
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stageButtonOn: { backgroundColor: colors.accent, borderColor: colors.accent },
+  legendOverlay: {
+    position: 'absolute',
+    left: space.sm,
+    bottom: space.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+    paddingHorizontal: space.sm,
+    paddingVertical: space.xxs,
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(11,13,16,0.72)',
+  },
   legend: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   dot: { width: 10, height: 10, borderRadius: 5, marginLeft: space.xs },
   placeholder: {

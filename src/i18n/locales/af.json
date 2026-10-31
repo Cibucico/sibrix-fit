@@ -325,7 +325,8 @@
     "watchMistake": "",
     "hideMistake": "",
     "watch": "",
-    "hide": ""
+    "hide": "",
+    "stepOf": ""
   },
   "learn": {
     "title": "",
@@ -560,7 +561,11 @@
     "playVideo": "",
     "videoLabel": "",
     "faultLegend": "",
-    "faultLegendFront": ""
+    "faultLegendFront": "",
+    "play": "",
+    "pause": "",
+    "slowMotion": "",
+    "normalSpeed": ""
   },
   "muscles": {
     "title": "",
