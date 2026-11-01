@@ -21,6 +21,20 @@ if (existsSync('dist/assets/node_modules')) {
   }
 }
 
+// Bundles keep their content-hash name even after the rewrites above, so a browser
+// that cached an earlier deploy would keep running it. Stamp every deploy into the names.
+const stamp = Date.now().toString(36);
+const jsDir = 'dist/_expo/static/js/web';
+const renames = readdirSync(jsDir)
+  .filter((f) => f.endsWith('.js'))
+  .map((f) => [f, f.replace(/\.js$/, `-${stamp}.js`)]);
+for (const [from, to] of renames) renameSync(`${jsDir}/${from}`, `${jsDir}/${to}`);
+for (const file of ['dist/index.html', ...readdirSync(jsDir).map((f) => `${jsDir}/${f}`)]) {
+  let text = readFileSync(file, 'utf8');
+  for (const [from, to] of renames) text = text.replaceAll(from, to);
+  writeFileSync(file, text);
+}
+
 // expo-sqlite's worker fetches `wa-sqlite.wasm` from its own folder.
 const wasmDir = 'dist/assets/pkg/expo-sqlite/web/wa-sqlite';
 const wasm = existsSync(wasmDir) && readdirSync(wasmDir).find((f) => f.endsWith('.wasm'));
