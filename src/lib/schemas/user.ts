@@ -105,6 +105,8 @@ export const WorkoutLogSchema = z.object({
   duration_sec: z.number().int().nonnegative().nullable(),
   notes: z.string().nullable(),
   plan: z.array(PlannedItemSchema).nullable(),
+  /** How the session felt, from the summary screen: feeds the next session's plan. */
+  feel: z.enum(['easy', 'right', 'hard']).nullable().optional(),
 });
 export type WorkoutLog = z.infer<typeof WorkoutLogSchema>;
 

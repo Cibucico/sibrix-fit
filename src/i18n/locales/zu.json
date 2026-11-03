@@ -292,7 +292,18 @@
     "firstTime": "",
     "nextTime": "",
     "noChanges": "",
-    "done": ""
+    "done": "",
+    "feelTitle": "",
+    "feel": {
+      "easy": "",
+      "right": "",
+      "hard": ""
+    },
+    "feelReply": {
+      "easy": "",
+      "right": "",
+      "hard": ""
+    }
   },
   "voice": {
     "go": "",

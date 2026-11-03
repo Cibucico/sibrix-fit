@@ -9,6 +9,7 @@ import {
   buildLiftHistory,
   planFinishWrites,
   planToday,
+  readinessFromFeel,
   reducedVolumeFrom,
   type StateRecord,
   toEngineState,
@@ -62,8 +63,13 @@ export async function loadTodayPlan(db: Db, readiness: ReadinessInput | null, eq
   if (!programme || !day) return null;
   const exercises = await exerciseMap(db);
   const states = await stateRecords(db);
+  const workouts = await listRecords(db, 'workout_logs');
+  const lastDone = workouts
+    .filter((w) => w.data.status === 'completed')
+    .sort((a, b) => b.data.started_at.localeCompare(a.data.started_at))[0];
+  readiness = readinessFromFeel(readiness, lastDone?.data.feel);
   const history = buildLiftHistory({
-    workouts: await listRecords(db, 'workout_logs'),
+    workouts,
     sets: (await listRecords(db, 'set_logs')).map((s) => s.data),
     exercises,
   });

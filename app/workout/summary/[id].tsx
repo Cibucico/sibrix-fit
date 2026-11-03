@@ -7,18 +7,27 @@ import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { AppText } from '../../../src/components/AppText';
 import { Button } from '../../../src/components/Button';
 import { Card } from '../../../src/components/Card';
+import { PressableScale } from '../../../src/components/PressableScale';
 import { Screen } from '../../../src/components/Screen';
 import type { EngineExercise } from '../../../src/engine';
-import { useWorkout } from '../../../src/features/workout/hooks';
+import { useUpdateWorkout, useWorkout } from '../../../src/features/workout/hooks';
 import { findHighlights, type Highlight } from '../../../src/features/workout/logic';
 import { reasonText } from '../../../src/features/workout/reasons';
-import { colors, space } from '../../../src/theme/tokens';
+import { colors, radius, space, touch } from '../../../src/theme/tokens';
+
+const FEELS = [
+  { key: 'easy', icon: 'happy-outline' },
+  { key: 'right', icon: 'thumbs-up-outline' },
+  { key: 'hard', icon: 'flame-outline' },
+] as const;
 
 export default function SummaryScreen() {
   const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data } = useWorkout(id);
+  const update = useUpdateWorkout(id);
   if (!data) return <Screen>{null}</Screen>;
+  const feel = data.log.feel ?? null;
 
   const minutes = Math.max(1, Math.round((data.log.duration_sec ?? 0) / 60));
   const doneSets = data.sets.filter((s) => s.completed).length;
@@ -50,6 +59,38 @@ export default function SummaryScreen() {
         {t('summary.title')}
       </AppText>
       <AppText tone="muted">{t('summary.stats', { minutes, sets: doneSets })}</AppText>
+
+      <View style={styles.feel}>
+        <AppText variant="heading" accessibilityRole="header">
+          {t('summary.feelTitle')}
+        </AppText>
+        <View style={styles.feelRow} accessibilityRole="radiogroup">
+          {FEELS.map((f) => {
+            const on = feel === f.key;
+            return (
+              <PressableScale
+                key={f.key}
+                accessibilityRole="radio"
+                aria-checked={on}
+                accessibilityLabel={t(`summary.feel.${f.key}`)}
+                haptic="select"
+                onPress={() => update.mutate({ ...data.log, feel: f.key })}
+                style={[styles.feelOption, on && styles.feelOn]}
+              >
+                <Ionicons name={f.icon} size={26} color={on ? colors.onAccent : colors.text} />
+                <AppText variant="label" tone={on ? 'onAccent' : 'default'}>
+                  {t(`summary.feel.${f.key}`)}
+                </AppText>
+              </PressableScale>
+            );
+          })}
+        </View>
+        {feel ? (
+          <AppText tone="muted" accessibilityLiveRegion="polite">
+            {t(`summary.feelReply.${feel}`)}
+          </AppText>
+        ) : null}
+      </View>
 
       {unlocks.map((u, i) => (
         <Animated.View
@@ -105,6 +146,20 @@ export default function SummaryScreen() {
 }
 
 const styles = StyleSheet.create({
+  feel: { gap: space.md },
+  feelRow: { flexDirection: 'row', gap: space.sm },
+  feelOption: {
+    flex: 1,
+    minHeight: touch.minTarget + 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space.xs,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  feelOn: { backgroundColor: colors.accent, borderColor: colors.accent },
   badge: {
     width: 112,
     height: 112,

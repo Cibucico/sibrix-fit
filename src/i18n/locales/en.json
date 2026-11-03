@@ -292,7 +292,18 @@
     "firstTime": "First session logged. Next time you'll have something to beat!",
     "nextTime": "Why your plan changed",
     "noChanges": "Same plan next time. Keep building.",
-    "done": "Done"
+    "done": "Done",
+    "feelTitle": "How did that feel?",
+    "feel": {
+      "easy": "Too easy",
+      "right": "Just right",
+      "hard": "Too hard"
+    },
+    "feelReply": {
+      "easy": "Noted. Your plan keeps adding reps and weight as you hit your targets.",
+      "right": "Perfect. We will keep building at this pace.",
+      "hard": "Thanks for telling us. Your next session will be a little lighter."
+    }
   },
   "voice": {
     "go": "Go!",

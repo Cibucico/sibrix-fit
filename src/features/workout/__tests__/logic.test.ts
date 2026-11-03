@@ -9,6 +9,7 @@ import {
   planFinishWrites,
   planToday,
   playerPosition,
+  readinessFromFeel,
   toPlanned,
 } from '../logic';
 
@@ -158,5 +159,19 @@ describe('history and highlights', () => {
   });
   it('a first-ever session has nothing to beat', () => {
     expect(findHighlights({ workoutId: W0, sets: sets.filter((s) => s.workout_log_id === W0), exercises })).toEqual([]);
+  });
+});
+
+describe('readinessFromFeel', () => {
+  it('plans a lighter day after a session that felt too hard', () => {
+    const r = readinessFromFeel(null, 'hard');
+    expect(r).not.toBeNull();
+    expect(r!.sleep + r!.soreness + r!.energy).toBeLessThanOrEqual(7);
+  });
+  it('plans normally after an easy or just-right session, and a real check-in always wins', () => {
+    expect(readinessFromFeel(null, 'easy')).toBeNull();
+    expect(readinessFromFeel(null, undefined)).toBeNull();
+    const checkin = { sleep: 5, soreness: 5, energy: 5 };
+    expect(readinessFromFeel(checkin, 'hard')).toBe(checkin);
   });
 });

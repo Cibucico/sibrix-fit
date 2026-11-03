@@ -367,3 +367,16 @@ export function defaultSetValues(target: Target, loadKg: number | null): { reps:
     ? { reps: target.rep_range[0], seconds: 0, loadKg }
     : { reps: 0, seconds: target.seconds, loadKg };
 }
+
+/**
+ * Readiness to plan with when the person skipped the check-in. If their last
+ * workout felt too hard, plan today like a low-readiness day (lighter volume,
+ * lower impact); otherwise plan normally.
+ */
+export function readinessFromFeel(
+  checkin: ReadinessInput | null,
+  lastFeel: WorkoutLog['feel'] | undefined,
+): ReadinessInput | null {
+  if (checkin) return checkin;
+  return lastFeel === 'hard' ? { sleep: 3, soreness: 2, energy: 2 } : null;
+}
