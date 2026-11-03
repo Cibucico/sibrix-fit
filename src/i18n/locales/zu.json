@@ -156,7 +156,21 @@
     "start": "",
     "resume": "",
     "inProgress": "",
-    "programmeDone": ""
+    "programmeDone": "",
+    "streakLabel_one": "",
+    "streakLabel_other": "",
+    "weekLabel_one": "",
+    "weekLabel_other": "",
+    "minutes_one": "",
+    "minutes_other": "",
+    "focusTitle": "",
+    "focus": {
+      "legs": "",
+      "core": "",
+      "chest": "",
+      "back": ""
+    },
+    "exercisesTitle": ""
   },
   "engine": {
     "reason": {

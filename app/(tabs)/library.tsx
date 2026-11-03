@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { FlashList } from '@shopify/flash-list';
+import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, TextInput, View } from 'react-native';
@@ -25,7 +26,15 @@ import { colors, radius, space, touch } from '../../src/theme/tokens';
 export default function LibraryScreen() {
   const { t } = useTranslation();
   const { data: exercises = [] } = useExercises();
+  const { muscle } = useLocalSearchParams<{ muscle?: string }>();
   const [filters, setFilters] = useState<LibraryFilters>(EMPTY_FILTERS);
+  // Arriving from a Today focus-area tile: start filtered to that muscle.
+  const [seenMuscle, setSeenMuscle] = useState<string | undefined>(undefined);
+  if (muscle !== seenMuscle) {
+    setSeenMuscle(muscle);
+    const m = MUSCLE_GROUPS.find((g) => g === muscle);
+    if (m) setFilters({ ...EMPTY_FILTERS, muscles: [m] });
+  }
   const [showFilters, setShowFilters] = useState(false);
 
   const results = useMemo(() => filterExercises(exercises, filters), [exercises, filters]);

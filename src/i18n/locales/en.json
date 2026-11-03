@@ -156,7 +156,21 @@
     "start": "Start workout",
     "resume": "Resume workout",
     "inProgress": "You have a workout in progress.",
-    "programmeDone": "You've finished this programme. Brilliant work!"
+    "programmeDone": "You've finished this programme. Brilliant work!",
+    "streakLabel_one": "{{count}}-workout streak",
+    "streakLabel_other": "{{count}}-workout streak",
+    "weekLabel_one": "{{count}} workout this week",
+    "weekLabel_other": "{{count}} workouts this week",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "About {{count}} min",
+    "focusTitle": "Train a body area",
+    "focus": {
+      "legs": "Legs",
+      "core": "Core",
+      "chest": "Chest & arms",
+      "back": "Back"
+    },
+    "exercisesTitle": "In today’s session"
   },
   "engine": {
     "reason": {
