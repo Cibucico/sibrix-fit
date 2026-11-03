@@ -13,7 +13,10 @@ import { Stepper } from '../../src/components/Stepper';
 import type { EngineExercise } from '../../src/engine';
 import { localDate } from '../../src/features/onboarding/logic';
 import { useProfile } from '../../src/features/profile/hooks';
+import { levelHeat } from '../../src/features/muscles/mapping';
+import { MuscleMap } from '../../src/features/muscles/MuscleMap';
 import { useLogWeight, useProgressData } from '../../src/features/progress/hooks';
+import { muscleRecovery } from '../../src/features/progress/plan';
 import {
   computeStreak,
   maxGapDays,
@@ -49,6 +52,13 @@ export default function ProgressScreen() {
   const volume = weeklyVolume({ workouts: data.workouts, sets: data.sets, today, weeks: 8, localDateOf });
   const recap = monthlyRecap({ month: today.slice(0, 7), workouts: data.workouts, sets: data.sets, exercises, localDateOf });
   const pbs = personalBests(data.sets, exercises);
+  const recovery = muscleRecovery({
+    workouts: done.map((w) => ({ id: w.id, startedAt: w.data.started_at })),
+    sets: data.sets,
+    musclesOf: (id) => exercises.get(id)?.muscle_groups,
+    now: new Date(),
+  });
+  const recoveryHeat = levelHeat(recovery);
   const shortDate = (d: string) =>
     new Date(`${d}T12:00:00`).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' });
   const todaysWeigh = data.body.find((b) => b.measured_on === today);
@@ -82,6 +92,18 @@ export default function ProgressScreen() {
         <AppText variant="caption" tone="muted">
           {t('progress.streakHint', { days: maxGapDays(days) })}
         </AppText>
+      </Card>
+
+      <Card>
+        <AppText variant="heading" accessibilityRole="header">
+          {t('recovery.title')}
+        </AppText>
+        <AppText tone="muted">{recoveryHeat.length ? t('recovery.hint') : t('recovery.empty')}</AppText>
+        <MuscleMap
+          data={recoveryHeat}
+          label={t('recovery.label')}
+          levels={[t('recovery.level3'), t('recovery.level2'), t('recovery.level1')]}
+        />
       </Card>
 
       {done.length === 0 ? (

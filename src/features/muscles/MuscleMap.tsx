@@ -15,11 +15,14 @@ export function MuscleMap({
   data,
   label,
   scale = 0.62,
+  levels,
 }: {
   data: readonly ExtendedBodyPart[];
   /** Screen-reader summary of what is highlighted. */
   label: string;
   scale?: number;
+  /** Legend labels for levels 3, 2, 1 (defaults: main / supporting / stabilising). */
+  levels?: readonly [string, string, string];
 }) {
   const { t } = useTranslation();
   const { gender } = useDemoGender();
@@ -48,7 +51,7 @@ export function MuscleMap({
           <View key={level} style={styles.key}>
             <View style={[styles.swatch, { backgroundColor: HEAT_COLORS[level - 1] }]} />
             <AppText variant="caption" tone="muted">
-              {t(`muscles.level${level}`)}
+              {levels ? levels[3 - level] : t(`muscles.level${level}`)}
             </AppText>
           </View>
         ))}

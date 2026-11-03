@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { AppText } from '../../src/components/AppText';
@@ -14,6 +14,7 @@ import { Screen } from '../../src/components/Screen';
 import { Stepper } from '../../src/components/Stepper';
 import { chooseSwap, type EngineExercise, isWeighted } from '../../src/engine';
 import { platesFor } from '../../src/demo/rig';
+import { useProgressData } from '../../src/features/progress/hooks';
 import { ExerciseMedia } from '../../src/features/library/ExerciseMedia';
 import { useProfile } from '../../src/features/profile/hooks';
 import {
@@ -31,7 +32,7 @@ import { useScreenAwake } from '../../src/features/workout/useScreenAwake';
 import { useFormCoachAvailability, useFormCoachResult } from '../../src/features/formCoach/useFormCoach';
 import type { PlannedItem } from '../../src/lib/schemas/user';
 import { feedback } from '../../src/theme/feedback';
-import { colors, space, touch } from '../../src/theme/tokens';
+import { colors, radius, space, touch } from '../../src/theme/tokens';
 
 type Phase = 'work' | 'timing' | 'rest';
 
@@ -80,6 +81,11 @@ export default function PlayerScreen() {
   const weighted = exercise ? isWeighted(exercise) : false;
   const totalSets = plan.reduce((n, p) => n + p.sets, 0);
   const doneSets = Math.min(totalSets, sets.length);
+  const { data: history } = useProgressData();
+  // Last time: the most recent completed set of this exercise from an earlier workout.
+  const lastTime = item
+    ? [...(history?.sets ?? [])].reverse().find((s) => s.exercise_id === item.exercise_id && s.completed && s.workout_log_id !== id)
+    : undefined;
 
   // New set: start the controls from the last set of this exercise, else the target.
   // (Adjusting state during render when the position changes, per the React docs.)
@@ -273,6 +279,21 @@ export default function PlayerScreen() {
           <Button variant="ghost" label={t('workout.endEarly')} onPress={() => void goToSummary()} />
         </View>
         <ProgressBar value={totalSets ? doneSets / totalSets : 0} label={t('workout.setOf', { current: doneSets, total: totalSets })} />
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip} accessibilityRole="list">
+          {plan.map((p, i) => {
+            const name = data?.exercises.get(p.exercise_id)?.name ?? '';
+            const finished = sets.filter((s) => s.exercise_id === p.exercise_id).length >= p.sets;
+            const current = pos?.itemIndex === i;
+            return (
+              <View key={`${p.exercise_id}-${i}`} style={[styles.stripItem, current && styles.stripCurrent, finished && styles.stripDone]}>
+                {finished ? <Ionicons name="checkmark-circle" size={16} color={colors.success} /> : null}
+                <AppText variant="caption" tone={current ? 'accent' : finished ? 'muted' : 'default'} numberOfLines={1}>
+                  {name}
+                </AppText>
+              </View>
+            );
+          })}
+        </ScrollView>
 
         {pos && item && exercise && target ? (
           <Animated.View key={posKey + phase} entering={FadeIn.duration(200)} style={styles.body}>
@@ -299,6 +320,20 @@ export default function PlayerScreen() {
                     : t('workout.targetTime', { seconds: target.seconds })}
                   {weighted && item.load_kg ? ` · ${t('workout.load', { kg: item.load_kg })}` : ''}
                 </AppText>
+                <View style={styles.dots} accessibilityElementsHidden>
+                  {Array.from({ length: item.sets }, (_, i) => (
+                    <View key={i} style={[styles.dot, i < pos.setNumber - 1 && styles.dotDone, i === pos.setNumber - 1 && styles.dotNow]} />
+                  ))}
+                </View>
+                {lastTime ? (
+                  <AppText variant="caption" tone="subtle">
+                    {lastTime.seconds
+                      ? t('workout.lastTimeSeconds', { seconds: lastTime.seconds })
+                      : lastTime.load_kg
+                        ? t('workout.lastTimeLoad', { reps: lastTime.reps ?? 0, kg: lastTime.load_kg })
+                        : t('workout.lastTimeReps', { reps: lastTime.reps ?? 0 })}
+                  </AppText>
+                ) : null}
               </View>
               <PressableScale
                 accessibilityRole="button"
@@ -331,6 +366,10 @@ export default function PlayerScreen() {
                 <Card>
                   <AppText tone="accent">{t('workout.formTip', { tip: tipFor(exercise.form_tips, pos.setNumber) })}</AppText>
                 </Card>
+                <AppText style={styles.bigCount} accessibilityLiveRegion="polite">
+                  {target.type === 'reps' ? reps : seconds}
+                  <AppText style={styles.bigUnit}>{target.type === 'reps' ? ` ${t('workout.repsUnit')}` : ` ${t('workout.secondsUnit')}`}</AppText>
+                </AppText>
                 <View style={styles.steppers}>
                   {target.type === 'reps' ? (
                     <Stepper label={t('workout.reps')} value={reps} step={1} min={0} max={100} onChange={setReps} />
@@ -395,6 +434,27 @@ const styles = StyleSheet.create({
   iconButton: { width: touch.minTarget, alignItems: 'center', justifyContent: 'center' },
   body: { gap: space.lg },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  strip: { gap: space.xs, paddingRight: space.lg },
+  stripItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+    maxWidth: 160,
+    paddingHorizontal: space.md,
+    paddingVertical: space.xs,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  stripCurrent: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
+  stripDone: { opacity: 0.7 },
+  dots: { flexDirection: 'row', gap: space.xs, marginTop: space.xs },
+  dot: { width: 22, height: 6, borderRadius: 3, backgroundColor: colors.surfaceRaised },
+  dotDone: { backgroundColor: colors.accent },
+  dotNow: { backgroundColor: colors.accentPressed, opacity: 0.6 },
+  bigCount: { fontSize: 72, lineHeight: 80, fontWeight: '800', color: colors.text, textAlign: 'center', fontVariant: ['tabular-nums'] },
+  bigUnit: { fontSize: 20, fontWeight: '700', color: colors.textMuted },
   // Stacked: two steppers side by side overflow phones narrower than ~430px.
   steppers: { gap: space.md },
   timerCard: { alignItems: 'center', paddingVertical: space.xxl },

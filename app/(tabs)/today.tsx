@@ -18,6 +18,8 @@ import { localDate } from '../../src/features/onboarding/logic';
 import { useActiveProgramme, useProfile } from '../../src/features/profile/hooks';
 import { useProgressData } from '../../src/features/progress/hooks';
 import { computeStreak, weekStart } from '../../src/features/progress/logic';
+import { planGrid } from '../../src/features/progress/plan';
+import { PlanGrid } from '../../src/features/progress/PlanGrid';
 import { useDemoGender } from '../../src/features/settings/hooks';
 import { useInProgressWorkout, useTodayPlan } from '../../src/features/workout/hooks';
 import type { MuscleGroup } from '../../src/lib/schemas/content';
@@ -130,6 +132,19 @@ export default function TodayScreen() {
             </View>
           </PressableScale>
         </Animated.View>
+      ) : null}
+
+      {today ? (
+        <PlanGrid
+          title={t('plan.title', { weeks: today.programme.weeks })}
+          grid={planGrid({
+            weeks: today.programme.weeks,
+            daysPerWeek: today.programme.days_per_week,
+            currentWeek: today.enrolment.data.current_week,
+            nextDay: today.enrolment.data.next_day_index,
+            completed: today.enrolment.data.status === 'completed',
+          })}
+        />
       ) : (
         <View style={styles.empty}>
           <AppText variant="title">{enrolment === null ? t('today.setupTitle') : t('today.programmeDone')}</AppText>

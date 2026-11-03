@@ -265,7 +265,12 @@
     "howTo": "",
     "allDone": "",
     "saving": "",
-    "notFound": ""
+    "notFound": "",
+    "lastTimeReps": "",
+    "lastTimeLoad": "",
+    "lastTimeSeconds": "",
+    "repsUnit": "",
+    "secondsUnit": ""
   },
   "hurts": {
     "title": "",
@@ -655,5 +660,20 @@
       "title": "",
       "body": ""
     }
+  },
+  "plan": {
+    "title": "",
+    "progress": "",
+    "weekShort": "",
+    "weekLabel": ""
+  },
+  "recovery": {
+    "title": "",
+    "hint": "",
+    "empty": "",
+    "label": "",
+    "level3": "",
+    "level2": "",
+    "level1": ""
   }
 }

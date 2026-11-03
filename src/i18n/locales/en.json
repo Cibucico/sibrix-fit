@@ -265,7 +265,12 @@
     "howTo": "How to do it",
     "allDone": "All sets done. Finish when you're ready.",
     "saving": "Saving…",
-    "notFound": "This workout couldn't be found."
+    "notFound": "This workout couldn't be found.",
+    "lastTimeReps": "Last time: {{reps}} reps",
+    "lastTimeLoad": "Last time: {{reps}} reps at {{kg}} kg",
+    "lastTimeSeconds": "Last time: {{seconds}} s",
+    "repsUnit": "reps",
+    "secondsUnit": "sec"
   },
   "hurts": {
     "title": "Stop. Let's keep you safe.",
@@ -655,5 +660,20 @@
       "title": "Your data",
       "body": "Health information is only stored with your consent, protected under POPIA, never sold, and you can delete it any time from your profile."
     }
+  },
+  "plan": {
+    "title": "Your {{weeks}}-week plan",
+    "progress": "{{done}}/{{total}} done",
+    "weekShort": "W{{week}}",
+    "weekLabel": "Week {{week}}: {{done}} of {{total}} workouts done"
+  },
+  "recovery": {
+    "title": "Muscle recovery",
+    "hint": "Red muscles worked in the last 2 days and need rest. Train the grey ones today.",
+    "empty": "Finish a workout to see which muscles are recovering.",
+    "label": "Body map of muscles by recovery",
+    "level3": "Resting (0-2 days)",
+    "level2": "Recovering (2-4 days)",
+    "level1": "Nearly fresh (4-7 days)"
   }
 }

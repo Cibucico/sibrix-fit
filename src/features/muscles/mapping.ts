@@ -88,3 +88,13 @@ export function figureFocus(groups: readonly MuscleGroup[]): MuscleFocus {
   });
   return focus;
 }
+
+/** Body-map highlights straight from per-muscle levels (no rescaling), e.g. recovery. */
+export function levelHeat(levels: ReadonlyMap<MuscleGroup, HeatLevel>): ExtendedBodyPart[] {
+  const out = new Map<Slug, HeatLevel>();
+  for (const [group, level] of levels) {
+    if (group === 'full_body') continue;
+    for (const slug of BODY_PARTS[group]) out.set(slug, Math.max(out.get(slug) ?? 0, level) as HeatLevel);
+  }
+  return [...out].map(([slug, intensity]) => ({ slug, intensity }));
+}
