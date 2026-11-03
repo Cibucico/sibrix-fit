@@ -111,6 +111,8 @@ export default function ProfileScreen() {
         <AppText tone="muted">{t('profile.disclaimerShort')}</AppText>
       </Card>
 
+      <Button variant="secondary" label={t('profile.about')} onPress={() => router.push('/about')} />
+
       <AppText variant="caption" tone="subtle">
         {t('profile.version', { version: Constants.expoConfig?.version ?? '0.0.0' })}
       </AppText>

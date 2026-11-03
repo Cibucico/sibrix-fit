@@ -1,10 +1,17 @@
 import { Redirect } from 'expo-router';
 
 import { useProfile } from '../src/features/profile/hooks';
+import { useWelcomeSeen } from '../src/features/settings/hooks';
 
-/** First screen: onboarding until the profile is complete, then Today. */
+/**
+ * First screen. New people see the welcome once, then land in the app and set
+ * up their plan from Today when they are ready (health check and consent still
+ * come before any health data is stored or a workout starts).
+ */
 export default function Index() {
   const { data: profile, isPending } = useProfile();
-  if (isPending) return null;
-  return <Redirect href={profile?.onboarded_at ? '/today' : '/onboarding'} />;
+  const welcome = useWelcomeSeen();
+  if (isPending || welcome.isPending) return null;
+  if (profile?.onboarded_at || welcome.seen) return <Redirect href="/today" />;
+  return <Redirect href="/welcome" />;
 }

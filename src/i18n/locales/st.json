@@ -170,7 +170,9 @@
       "chest": "",
       "back": ""
     },
-    "exercisesTitle": ""
+    "exercisesTitle": "",
+    "setupTitle": "",
+    "setupBody": ""
   },
   "engine": {
     "reason": {
@@ -511,7 +513,8 @@
     "betaFormCoachHint": "",
     "disclaimer": "",
     "disclaimerShort": "",
-    "version": ""
+    "version": "",
+    "about": ""
   },
   "filters": {
     "pattern": {
@@ -615,5 +618,42 @@
     "add": "",
     "remove": "",
     "hint": ""
+  },
+  "welcome": {
+    "title": "",
+    "subtitle": "",
+    "start": "",
+    "signIn": "",
+    "stageLabel": "",
+    "points": {
+      "learn": "",
+      "adapt": "",
+      "offline": ""
+    }
+  },
+  "about": {
+    "byline": "",
+    "title": "",
+    "intro": "",
+    "mission": {
+      "title": "",
+      "body": ""
+    },
+    "how": {
+      "title": "",
+      "body": ""
+    },
+    "trainers": {
+      "title": "",
+      "body": ""
+    },
+    "safety": {
+      "title": "",
+      "body": ""
+    },
+    "privacy": {
+      "title": "",
+      "body": ""
+    }
   }
 }

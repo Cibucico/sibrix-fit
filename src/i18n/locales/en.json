@@ -170,7 +170,9 @@
       "chest": "Chest & arms",
       "back": "Back"
     },
-    "exercisesTitle": "In today’s session"
+    "exercisesTitle": "In today’s session",
+    "setupTitle": "Set up your plan",
+    "setupBody": "Answer a few questions about your goal, level and health so we can build your plan."
   },
   "engine": {
     "reason": {
@@ -511,7 +513,8 @@
     "betaFormCoachHint": "Counts reps and checks form for squats, push-ups, lunges, glute bridges and planks. Runs fully on your phone.",
     "disclaimer": "Not medical advice",
     "disclaimerShort": "Sibrix Fit gives general exercise guidance only. See a doctor or physiotherapist for pain, injury or medical conditions.",
-    "version": "Version {{version}}"
+    "version": "Version {{version}}",
+    "about": "About Sibrix Fit"
   },
   "filters": {
     "pattern": {
@@ -615,5 +618,42 @@
     "add": "Add weights",
     "remove": "Remove weights",
     "hint": "Shows the bar or dumbbells on the coach and lets you choose the weight"
+  },
+  "welcome": {
+    "title": "Your coach that learns you",
+    "subtitle": "Look around first. Set up your plan whenever you are ready.",
+    "start": "Get started",
+    "signIn": "I already have an account",
+    "stageLabel": "A coach demonstrating a squat",
+    "points": {
+      "learn": "Learn every move with an animated coach and form tips",
+      "adapt": "Your plan adapts after every workout",
+      "offline": "Works offline, light on data"
+    }
+  },
+  "about": {
+    "byline": "By Sibrix Group, South Africa",
+    "title": "About Sibrix Fit",
+    "intro": "A personal coach in your pocket that teaches you how to train and adapts to you, built for South Africa first.",
+    "mission": {
+      "title": "Why we built it",
+      "body": "Good coaching is expensive and gyms are not always close. Sibrix Fit brings a coach that explains every move and adjusts your plan as you get stronger."
+    },
+    "how": {
+      "title": "How it coaches you",
+      "body": "Each workout follows proven training rules: add weight or reps when you are ready, ease off on tough days, and rest when you need it. Every change comes with a reason you can read."
+    },
+    "trainers": {
+      "title": "Real trainers too",
+      "body": "Our specialists run sessions you can book from the app, so you can train with a person as well as the app."
+    },
+    "safety": {
+      "title": "Safety first",
+      "body": "Sibrix Fit gives general exercise guidance, not medical advice. A health check comes before your plan, and the app tells you to stop and see a professional if something hurts."
+    },
+    "privacy": {
+      "title": "Your data",
+      "body": "Health information is only stored with your consent, protected under POPIA, never sold, and you can delete it any time from your profile."
+    }
   }
 }

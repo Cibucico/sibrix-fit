@@ -132,7 +132,8 @@ export default function TodayScreen() {
         </Animated.View>
       ) : (
         <View style={styles.empty}>
-          <AppText variant="heading">{enrolment === null ? t('today.noProgramme') : t('today.programmeDone')}</AppText>
+          <AppText variant="title">{enrolment === null ? t('today.setupTitle') : t('today.programmeDone')}</AppText>
+          {enrolment === null ? <AppText tone="muted">{t('today.setupBody')}</AppText> : null}
           {/* Also the way back in for people who declined consent during onboarding. */}
           <Button label={t('today.finishSetup')} onPress={() => router.push('/onboarding')} />
           <Button variant="secondary" label={t('today.browseLibrary')} onPress={() => router.navigate('/library')} />

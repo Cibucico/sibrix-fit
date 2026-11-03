@@ -59,3 +59,20 @@ export function useDemoGender() {
   });
   return { gender: query.data ?? 'female', set: mutation.mutate };
 }
+
+const WELCOME_SEEN = 'welcome_seen';
+
+/** Whether this device has seen the first-launch welcome (then the app opens straight to Today). */
+export function useWelcomeSeen() {
+  const db = useDb();
+  const queryClient = useQueryClient();
+  const query = useQuery({
+    queryKey: ['settings', WELCOME_SEEN],
+    queryFn: async () => (await getMeta(db, WELCOME_SEEN)) === '1',
+  });
+  const mutation = useMutation({
+    mutationFn: () => setMeta(db, WELCOME_SEEN, '1'),
+    onMutate: () => queryClient.setQueryData(['settings', WELCOME_SEEN], true),
+  });
+  return { seen: query.data, isPending: query.isPending, markSeen: mutation.mutateAsync };
+}
