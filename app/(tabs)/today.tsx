@@ -216,6 +216,18 @@ export default function TodayScreen() {
         </View>
       ) : null}
 
+      {/* Free 1-on-1 with William */}
+      <PressableScale accessibilityRole="button" accessibilityLabel={t('trainer.open')} onPress={() => router.push('/trainer')} style={styles.coach}>
+        <Ionicons name="barbell" size={24} color={colors.accent} />
+        <View style={styles.flex}>
+          <AppText variant="bodyStrong">{t('trainer.open')}</AppText>
+          <AppText variant="caption" tone="muted" numberOfLines={1}>
+            {t('trainer.openHint')}
+          </AppText>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={colors.textSubtle} />
+      </PressableScale>
+
       {/* AI coach */}
       <PressableScale accessibilityRole="button" accessibilityLabel={t('coach.open')} onPress={() => router.push('/coach')} style={styles.coach}>
         <Ionicons name="chatbubble-ellipses" size={24} color={colors.accent} />

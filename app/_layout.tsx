@@ -44,6 +44,7 @@ export default function RootLayout() {
               <Stack.Screen name="onboarding" options={{ gestureEnabled: false, animation: 'fade' }} />
               <Stack.Screen name="welcome" options={{ gestureEnabled: false, animation: 'fade' }} />
               <Stack.Screen name="about" options={{ headerShown: true, title: '' }} />
+              <Stack.Screen name="trainer" options={{ headerShown: true, title: '' }} />
               <Stack.Screen name="exercise/[slug]" options={{ headerShown: true }} />
               <Stack.Screen name="lesson/[slug]" options={{ headerShown: true }} />
               <Stack.Screen name="workout/[id]" options={{ gestureEnabled: false }} />

@@ -13,6 +13,7 @@ import { useExercise, useExercisesByIds } from '../../src/db/queries';
 import { demoFor, hasMistakeDemo, loadKind } from '../../src/demo/moves';
 import { ExerciseMedia } from '../../src/features/library/ExerciseMedia';
 import { BarbellLoader, DumbbellLoader } from '../../src/features/library/LoadControl';
+import { VideoSection } from '../../src/features/library/VideoSection';
 import { exerciseHeat } from '../../src/features/muscles/mapping';
 import { MuscleMap } from '../../src/features/muscles/MuscleMap';
 import type { Exercise } from '../../src/lib/schemas/content';
@@ -223,6 +224,7 @@ export default function ExerciseScreen() {
           <View style={styles.side}>
             {media}
             {loader}
+            <VideoSection slug={exercise.slug} name={exercise.name} />
             {muscles}
           </View>
           <View style={styles.main}>{details}</View>
@@ -234,6 +236,7 @@ export default function ExerciseScreen() {
     <Screen>
       {media}
       {loader}
+      <VideoSection slug={exercise.slug} name={exercise.name} />
       {details}
     </Screen>
   );

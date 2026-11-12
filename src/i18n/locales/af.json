@@ -686,5 +686,49 @@
     "level3": "",
     "level2": "",
     "level1": ""
+  },
+  "trainer": {
+    "title": "",
+    "open": "",
+    "openHint": "",
+    "trainWith": "",
+    "rule": "",
+    "upcoming": "",
+    "noSlots": "",
+    "none": "",
+    "slotMeta_one": "",
+    "slotMeta_other": "",
+    "book": "",
+    "full": "",
+    "used": "",
+    "yours": "",
+    "yourSession": "",
+    "cancel": "",
+    "remove": "",
+    "addTitle": "",
+    "inDays_one": "",
+    "inDays_other": "",
+    "add": "",
+    "retry": "",
+    "error": {
+      "monthlyLimit": "",
+      "full": "",
+      "past": "",
+      "alreadyBooked": "",
+      "cannotCancel": "",
+      "offline": "",
+      "error": ""
+    }
+  },
+  "videos": {
+    "title": "",
+    "angle": {
+      "45": "",
+      "side": "",
+      "front": ""
+    },
+    "label": "",
+    "checking": "",
+    "soon": ""
   }
 }

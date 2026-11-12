@@ -686,5 +686,49 @@
     "level3": "Resting (0-2 days)",
     "level2": "Recovering (2-4 days)",
     "level1": "Nearly fresh (4-7 days)"
+  },
+  "trainer": {
+    "title": "Train with William",
+    "open": "Train with William",
+    "openHint": "Book your free 1-on-1 session this month.",
+    "trainWith": "Train with {{name}}",
+    "rule": "One free session a month. Cancel any time before it starts to free the spot.",
+    "upcoming": "Upcoming sessions",
+    "noSlots": "{{name}} has no open sessions yet. Check back soon.",
+    "none": "No trainer is available yet.",
+    "slotMeta_one": "{{minutes}} min · {{count}} spot left",
+    "slotMeta_other": "{{minutes}} min · {{count}} spots left",
+    "book": "Book",
+    "full": "Full",
+    "used": "Used this month",
+    "yours": "Booked",
+    "yourSession": "Your free session",
+    "cancel": "Cancel booking",
+    "remove": "Remove",
+    "addTitle": "Add a session",
+    "inDays_one": "In {{count}} day",
+    "inDays_other": "In {{count}} days",
+    "add": "Add session",
+    "retry": "Try again",
+    "error": {
+      "monthlyLimit": "You already have your free session this month.",
+      "full": "That session just filled up.",
+      "past": "That session has already started.",
+      "alreadyBooked": "You already booked this session.",
+      "cannotCancel": "This booking can no longer be cancelled.",
+      "offline": "Booking needs an internet connection.",
+      "error": "Something went wrong. Try again."
+    }
+  },
+  "videos": {
+    "title": "Real videos",
+    "angle": {
+      "45": "45°",
+      "side": "Side",
+      "front": "Front"
+    },
+    "label": "{{name}} filmed from the {{angle}}",
+    "checking": "Looking for videos…",
+    "soon": "This angle is being filmed at the gym. Until then, the animated coach above shows the move."
   }
 }
