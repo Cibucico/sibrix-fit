@@ -8,6 +8,7 @@ import { Button } from '../../src/components/Button';
 import { Card } from '../../src/components/Card';
 import { Chip } from '../../src/components/Chip';
 import { Screen } from '../../src/components/Screen';
+import { useIsAdmin } from '../../src/features/admin/api';
 import { AccountCard } from '../../src/features/profile/AccountCard';
 import { useConsents, useProfile, useUpdateProfile } from '../../src/features/profile/hooks';
 import { SyncCard } from '../../src/features/profile/SyncCard';
@@ -22,6 +23,7 @@ export default function ProfileScreen() {
   const updateProfile = useUpdateProfile();
   const hasConsent = consents.some((c) => c.data.kind === 'popia');
   const betaFormCoach = useBetaFormCoach();
+  const { data: isAdmin } = useIsAdmin();
 
   const chooseLanguage = (lang: Language) => {
     setLanguage(lang);
@@ -112,6 +114,7 @@ export default function ProfileScreen() {
       </Card>
 
       <Button variant="secondary" label={t('profile.about')} onPress={() => router.push('/about')} />
+      {isAdmin ? <Button variant="secondary" label={t('admin.title')} onPress={() => router.push('/admin')} /> : null}
 
       <AppText variant="caption" tone="subtle">
         {t('profile.version', { version: Constants.expoConfig?.version ?? '0.0.0' })}

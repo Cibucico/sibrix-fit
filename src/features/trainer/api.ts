@@ -47,20 +47,9 @@ async function loadTrainer(): Promise<TrainerData | null> {
   if (t.error) throw new BookingError('error');
   if (!t.data) return null;
   const trainer = TrainerSchema.parse(t.data);
-  const s = await c
-    .from('trainer_slots')
-    .select('id,trainer_id,starts_at,minutes,capacity,location')
-    .eq('trainer_id', trainer.id)
-    .gt('starts_at', new Date().toISOString())
-    .order('starts_at')
-    .limit(60);
+  const s = await c.rpc('open_slots', { p_trainer: trainer.id });
   if (s.error) throw new BookingError('error');
-  const slots = await Promise.all(
-    (s.data ?? []).map(async (row) => {
-      const left = await c.rpc('slot_spots_left', { p_slot: row.id });
-      return SlotSchema.parse({ ...row, spots_left: typeof left.data === 'number' ? left.data : 0 });
-    }),
-  );
+  const slots = z.array(SlotSchema).parse(s.data ?? []);
   const b = await c
     .from('bookings')
     .select('id,slot_id,user_id,status,slot:trainer_slots(starts_at,minutes,location)')

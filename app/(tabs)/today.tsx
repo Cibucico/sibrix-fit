@@ -228,6 +228,18 @@ export default function TodayScreen() {
         <Ionicons name="chevron-forward" size={20} color={colors.textSubtle} />
       </PressableScale>
 
+      {/* Food diary */}
+      <PressableScale accessibilityRole="button" accessibilityLabel={t('food.open')} onPress={() => router.push('/food')} style={styles.coach}>
+        <Ionicons name="nutrition" size={24} color={colors.accent} />
+        <View style={styles.flex}>
+          <AppText variant="bodyStrong">{t('food.open')}</AppText>
+          <AppText variant="caption" tone="muted" numberOfLines={1}>
+            {t('food.openHint')}
+          </AppText>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={colors.textSubtle} />
+      </PressableScale>
+
       {/* AI coach */}
       <PressableScale accessibilityRole="button" accessibilityLabel={t('coach.open')} onPress={() => router.push('/coach')} style={styles.coach}>
         <Ionicons name="chatbubble-ellipses" size={24} color={colors.accent} />
